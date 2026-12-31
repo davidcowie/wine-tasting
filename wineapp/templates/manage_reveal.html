@@ -33,6 +33,22 @@
 </section>
 
 {% if state in ["published", "completed"] %}
+<section class="surface mb-4">
+    <div class="eyebrow">Results controls</div>
+    <h2>Tasting awards</h2>
+    {% if awards_revealed %}
+    <p>Awards are visible to participants.</p>
+    <form method="post" action="{{ url_for('change_event_state', action='hide-awards') }}">
+        <button class="btn btn-outline-primary">Hide tasting awards</button>
+    </form>
+    {% else %}
+    <p>Awards are locked. Reveal them when you’re ready to announce the celebrations.</p>
+    <form method="post" action="{{ url_for('change_event_state', action='reveal-awards') }}">
+        <button class="btn btn-primary">Reveal tasting awards</button>
+    </form>
+    {% endif %}
+</section>
+
 <section class="surface"><div class="eyebrow">Results controls</div><h2>Wine reveals</h2><p>Click a button to reveal or hide each wine. Status is shown next to the letter.</p>
 
 

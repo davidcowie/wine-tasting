@@ -17,19 +17,16 @@
         <circle cx="202" cy="31" r="3" fill="#e8c994"/>
         <circle cx="38" cy="119" r="3" fill="#e8c994"/>
     </svg>
-    <div class="eyebrow">Tasting results · {{ site_event_title }}</div>
-    <h1>Cowalina Wine Mixer</h1>
+    <div class="eyebrow">Tasting results · {{ site_tasting_name }}</div>
+    <h1>{{ site_app_name }}</h1>
     <p>Explore the wines, compare scores and revisit the highlights from the tasting.</p>
     <div class="hero-actions">
-        <a class="btn btn-primary" href="{{ url_for('event_keepsake') }}">Download event summary</a>
-        <div class="dropdown">
-            <button class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" type="button">View a taster</button>
-            <ul class="dropdown-menu">
-                {% for t in tasters %}
-                <li><a class="dropdown-item" href="{{ url_for('taster_page', taster_slug=slugify(t)) }}">{{ t }}</a></li>
-                {% endfor %}
-            </ul>
-        </div>
+        {% if wine_names_revealed and awards_revealed %}
+        <a class="btn btn-primary" href="{{ url_for('event_keepsake') }}">Download tasting summary</a>
+        {% else %}
+        <button class="btn btn-primary" type="button" disabled>Download tasting summary · Locked</button>
+        <span class="muted">Available after all wine names and awards are revealed.</span>
+        {% endif %}
     </div>
 </section>
 <div class="metric-grid">
@@ -73,8 +70,13 @@
     <section>
         <div class="section-heading"><div class="eyebrow">Tasting highlights</div><h2>Celebrations</h2></div>
         <div class="surface">
+            {% if awards_revealed %}
             <p class="muted">Explore the playful awards from this event.</p>
             <a class="btn btn-outline-primary" href="{{ url_for('awards') }}">View tasting awards</a>
+            {% else %}
+            <p class="muted">The host will reveal the tasting awards when it’s time.</p>
+            <button class="btn btn-outline-primary" type="button" disabled>View tasting awards · Locked</button>
+            {% endif %}
         </div>
     </section>
 </div>

@@ -2,7 +2,7 @@
 {% block title %}Wine {{ letter }}{% endblock %}
 {% block content %}
 <section class="hero-panel">
-    <div class="eyebrow">{{ site_event_title }} · Wine {{ letter }}</div>
+    <div class="eyebrow">{{ site_tasting_name }} · Wine {{ letter }}</div>
     <h1>{{ wine_info["Wine Display"] }}</h1>
     <p>{{ wine_info.get("Grape", "")|title }} · {{ wine_info["Year"] }}</p>
     <div class="hero-actions"><a class="btn btn-outline-primary" href="{{ url_for('index') }}">All results</a></div>

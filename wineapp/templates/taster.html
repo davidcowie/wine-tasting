@@ -2,11 +2,16 @@
 {% block title %}{{ taster_name }} · Tasting profile{% endblock %}
 {% block content %}
 <section class="hero-panel">
-    <div class="eyebrow">{{ site_event_title }} · Taster profile</div>
+    <div class="eyebrow">{{ site_tasting_name }} · Taster profile</div>
     <h1>{{ taster_name }}</h1>
     <p>Personal tasting results and score comparisons.</p>
     <div class="hero-actions">
+        {% if wine_names_revealed %}
         <a class="btn btn-primary" href="{{ url_for('taster_keepsake', taster_slug=slugify(taster_name)) }}">Download my tasting card</a>
+        {% else %}
+        <button class="btn btn-primary" type="button" disabled>Download my tasting card · Locked</button>
+        <span class="muted">Available after all wine names are revealed.</span>
+        {% endif %}
         <a class="btn btn-outline-primary" href="{{ url_for('index') }}">All results</a>
     </div>
 </section>

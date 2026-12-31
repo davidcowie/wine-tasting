@@ -39,6 +39,19 @@ To let other devices on your local network connect, bind to all interfaces and s
 
 Use `--port 8001` to change the port. The Flask development server is intended for local use.
 
+## Naming
+
+- **App name** — Cowalina Wine Mixer. This is the shared brand shown in the app and on downloaded cards. It is defined by `APP_NAME` in `wineapp/app.py`.
+- **Tasting name** — the name of one tasting. The suggested convention is `year-number`, such as `2027-1` and `2027-2`, with the number increasing for each tasting that year. The app reads `event_name` from that tasting’s `settings.json`. If it is unset, the app derives a display name from the folder name. Year-number names stay as written, while `dev_sandbox` becomes **Dev Sandbox**.
+
+### Folder IDs and display names
+
+- **Folder ID** — `--event` selects the directory under `data/`. The app creates it on startup if it is missing and uses the supplied ID exactly. It does not replace spaces or hyphens. Prefer IDs without spaces, such as `2027-1`.
+- **Display name** — `tasting_name()` first checks `event_name` in the selected folder’s `settings.json`. You can use spaces in this value without changing the folder ID.
+- **Default display name** — when `event_name` is unset, IDs matching `year-number` (four digits, a hyphen, then one or more digits) are displayed unchanged. For other IDs, underscores and hyphens become spaces and the words are title-cased. For example, `2027-1` displays as **2027-1**, and `friday-wine_tasting` displays as **Friday Wine Tasting**.
+
+For example, `main.py --event 2027-1` uses `data/2027-1/`. Setting `"event_name": "January Wine Tasting"` in that folder’s `settings.json` changes the display name to **January Wine Tasting** while the folder remains `2027-1`. The year-number sequence is chosen manually.
+
 ## Hosting a tasting
 
 The app runs one active event at a time. The host opens tasting, publishes results when everyone is ready, and reveals wine names during the results discussion.
@@ -53,7 +66,7 @@ The app runs one active event at a time. The host opens tasting, publishes resul
    ```
 
 3. Open `http://127.0.0.1:8000/manage_reveal` on the host computer, or the same path using the host's local IP address on your phone. Log in to the host view.
-4. Select **Tasting setup / Edit wines**. Add each wine, its letter, name, year and price. Grape and ABV are optional. Save the list. Setup locks when tasting opens to keep scores matched to the correct wines.
+4. Select **Tasting setup / Edit wines**. Optionally save the tasting date, time and description under **Tasting details**. Add each wine, its letter, name, year and price. Grape and ABV are optional. Save the wine list. The wine list locks when tasting opens to keep scores matched to the correct wines. Tasting details can be updated later.
 5. Select **Open tasting**, then share `http://<host-local-ip>:8000/submit` with tasters on the same network. Open `http://127.0.0.1:8000/` on the host computer for the dashboard once responses have been submitted.
 
 You can still prepare `wines.csv` manually using an included event as a template. A new event can also start with just its name and the web setup form.
@@ -71,11 +84,15 @@ Results and personal statistics stay hidden during tasting. The host settings pa
 1. Open the dashboard and select the gear button, or go to `/manage_reveal`, and log in to the host view.
 2. Select **Publish results and close submissions** when everyone is ready. This calculates and saves the final statistics.
 3. Select **Reveal** beside each wine letter as you announce the bottles, or **Reveal all wine names** to reveal them together. The host view also lets you hide a name again.
-4. Return to the dashboard to discuss rankings, individual taster pages, wine details and awards.
+4. Return to the dashboard to discuss rankings, individual taster pages and wine details.
+5. When you’re ready to announce the celebrations, open **Host settings** and select **Reveal tasting awards**. The awards page and its event-summary highlights unlock separately from wine names.
+   Use **Hide tasting awards** to lock them again if revealed early.
 
 ### Downloading keepsakes
 
-After publication, the dashboard offers **Download event summary · PNG**. Each taster page offers **Download my tasting card · PNG**. The images use the published statistics and the current wine-name reveal settings. Reveal the names you want to include before downloading. Cards are generated on demand and can be saved or shared from the browser.
+After all wine names are revealed, each taster page enables **Download my tasting card**. The dashboard enables **Download tasting summary** once both all wine names and the awards are revealed. Hiding a name or the awards locks the corresponding downloads again. Cards are generated on demand as PNGs.
+
+Cards include both names described in [Naming](#naming).
 
 The bundled DM Serif Display and DM Sans fonts are distributed under the Open Font License. Their license files are in `wineapp/static/fonts/`.
 
@@ -84,6 +101,8 @@ Published rankings and personal statistics remain fixed. Reveals change wine nam
 For ideas about tracking tasters across events, see [future plans](docs/future-plans.md).
 
 ## Event data
+
+The host’s **Tasting details** form saves optional metadata in `tasting_details.json` in the selected event folder. It contains `date` in `YYYY-MM-DD` format, `time` in `HH:MM` format and `description` as text. Empty fields are saved as empty strings. The time is a local wall-clock time with no timezone stored.
 
 Each event lives in its own folder under `data/`. The app reads `wines.csv` for letter-coded wine metadata and `responses.csv` for scores and comments. Wine metadata includes `Letter`, `Wine Name`, `Year` and `Price`. Grape labels are saved lowercase by the host form and normalized when read, including for manually edited CSVs. Responses use `Timestamp`, `name`, a score column for each letter and optional columns such as `A Comments`. `DNT` marks a skipped wine.
 

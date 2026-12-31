@@ -36,6 +36,8 @@ class EventConfigTests(unittest.TestCase):
             ("env_event", [], "env_event"),
             ("env_event", ["--event", "cli_event"], "cli_event"),
             (None, ["--event", "cli_event"], "cli_event"),
+            (None, ["--event", "2027-1"], "2027-1"),
+            (None, ["--event", "First Wine Tasting"], "First Wine Tasting"),
         ):
             with self.subTest(env=env_event, args=args):
                 env = os.environ.copy()

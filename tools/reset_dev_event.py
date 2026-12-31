@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EVENT = "dev_sandbox"
 MARKER = ".dev-event"
 GENERATED = {
-    MARKER, "wines.csv", "responses.csv", "settings.json", "revealed.json",
+    MARKER, "wines.csv", "responses.csv", "settings.json", "revealed.json", "tasting_details.json",
     "all_raw_data.csv", "wine_score_summary.csv", "wine_comments_summary.csv",
     "wine_variability.csv", "wine_details.csv", "taster_stats.json",
     "overall_stats.json", "taster_ai_briefs.json",
@@ -78,7 +78,8 @@ def reset_event(scenario, data_root=None):
     letters = [] if scenario == "scratch" else [wine[0] for wine in WINES]
     revealed = {letter: scenario in {"revealed", "completed"} for letter in letters}
     (target / "revealed.json").write_text(json.dumps(revealed, indent=2), encoding="utf-8")
-    settings = {"event_state": state, "ignore_submissions": state in {"published", "completed"}}
+    settings = {"event_state": state, "ignore_submissions": state in {"published", "completed"},
+                "awards_revealed": scenario == "completed"}
     (target / "settings.json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
     if state in {"published", "completed"}:
         # Analysis uses the repository data directory.

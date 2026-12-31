@@ -108,7 +108,7 @@ def render_card(data, personal=False):
     # Clip the engraving to the header before drawing the content.
     draw.rectangle((0, 321, WIDTH, 450), fill=PAPER)
     glass_engraving(draw, 1060, 155)
-    draw.text((64, 38), "W I N E   T A S T I N G", font=font(20, "bold"), fill=PALE_GOLD, anchor="lt")
+    draw.text((64, 38), data["app_name"].upper(), font=font(20, "bold"), fill=PALE_GOLD, anchor="lt")
     title = data["title"]
     title_face = font(68, "serif")
     title_lines = lines(draw, title, title_face, 850, 2)

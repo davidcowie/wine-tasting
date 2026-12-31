@@ -2,7 +2,15 @@
 
 ## [Unreleased]
 
+- Added optional tasting date, time and description to host setup, saved in `tasting_details.json`.
+- Locked tasting-card downloads until all wine names are revealed, and summaries until awards are revealed too.
+- Added shared Cowalina Wine Mixer branding to keepsake images alongside the tasting name.
+- Added separate host controls to reveal or hide tasting awards after results are published.
+- Added expandable results navigation for wines and tasters, with a mobile slide-out menu.
+- Added a tooltip explaining the wine value score.
+- Taster score summaries now show the wine name and letter after reveal.
 - Shared responsive page layout, wine-themed styling and locally bundled fonts and Bootstrap.
+- Restored Cowalina Wine Mixer branding and added a playful dashboard illustration.
 
 ## [v0.0.2] - 2026-31-12
 

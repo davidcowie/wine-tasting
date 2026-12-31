@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Tasting room{% endblock %} · Cowalina Wine Mixer</title>
+    <title>{% block title %}Tasting room{% endblock %} · {{ site_app_name }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='wine-mark.svg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/tasting.css') }}">
@@ -18,29 +18,69 @@
                         <path d="M8 3h16l-1.7 11.2c-.8 4.8-3.2 7.3-6.3 7.8-3.1-.5-5.5-3-6.3-7.8L8 3Z M10 12h12 M16 22v9 M10 32h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </span>
-                <span>Cowalina Wine Mixer</span>
+                <span>{{ site_app_name }}</span>
             </a>
             <nav class="site-nav" aria-label="Main navigation">
-                {% if site_stage in ["published", "completed"] %}
-                <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Results</a>
-                {% elif site_stage == "tasting" %}
+                {% if results_nav %}
+                <button class="results-menu-toggle" type="button" data-bs-toggle="offcanvas"
+                        data-bs-target="#results-menu" aria-controls="results-menu">
+                    Explore results
+                </button>
+                {% endif %}
+                {% if site_stage == "tasting" %}
                 <a href="{{ url_for('submit_form_blank') }}" {% if request.endpoint in ['submit_form_blank', 'submit_for_user'] %}aria-current="page"{% endif %}>Submit tasting</a>
                 {% endif %}
                 <a href="{{ url_for('manage_reveal') }}" {% if request.endpoint in ['manage_reveal', 'host_wines'] %}aria-current="page"{% endif %}>Host settings</a>
             </nav>
         </div>
     </header>
-    <main class="page-shell {% block page_class %}{% endblock %}">
-        {% block content %}{% endblock %}
+    <main class="page-shell {% if results_nav %}with-sidebar{% endif %} {% block page_class %}{% endblock %}">
+        {% if results_nav %}
+        <div class="results-layout">
+            <aside class="results-sidebar">{% include "results_nav.html" %}</aside>
+            <div class="results-content">
+        {% endif %}
+                {% block content %}{% endblock %}
+        {% if results_nav %}
+            </div>
+        </div>
+        {% endif %}
     </main>
+    {% if results_nav %}
+    <div class="offcanvas offcanvas-start results-offcanvas" tabindex="-1" id="results-menu" aria-labelledby="results-menu-title">
+        <div class="offcanvas-header">
+            <h2 class="offcanvas-title" id="results-menu-title">Tasting navigation</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">{% include "results_nav.html" %}</div>
+    </div>
+    {% endif %}
     <footer class="site-footer">
-        <span>Cowalina Wine Mixer</span><span>Made for the tasting table</span>
+        <span>{{ site_app_name }}</span><span>Made for the tasting table</span>
     </footer>
     <script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
     <script>
         document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(element => {
             new bootstrap.Tooltip(element, { container: 'body', placement: 'bottom' });
         });
+        {% if results_nav %}
+        const awardsVisible = {{ awards_revealed|tojson }};
+        const wineNamesVisible = {{ wine_names_revealed|tojson }};
+        async function checkAwardsReveal() {
+            if (document.hidden) return;
+            try {
+                const response = await fetch({{ url_for('awards_status')|tojson }}, { cache: 'no-store' });
+                if (!response.ok) return;
+                const state = await response.json();
+                if (state.revealed !== awardsVisible || state.wine_names_revealed !== wineNamesVisible) {
+                    window.location.reload();
+                }
+            } catch (error) {
+                // Keep the current state and try again on the next poll.
+            }
+        }
+        setInterval(checkAwardsReveal, 10000);
+        {% endif %}
     </script>
     {% block scripts %}{% endblock %}
 </body>

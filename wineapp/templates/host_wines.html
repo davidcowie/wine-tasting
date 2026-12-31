@@ -4,10 +4,37 @@
 <div class="container-fluid px-0">
     <a class="btn btn-secondary mb-3" href="{{ url_for('manage_reveal') }}">Back to host settings</a>
     <div class="hero-panel mb-4"><div class="eyebrow">Host tools</div><h1>Tasting setup</h1></div>
-    <p>Enter the wines and match each letter to its bottle. Changes are available until tasting opens.</p>
+    <p>Record the tasting details and match each wine letter to its bottle.</p>
     {% for message in get_flashed_messages() %}
     <div class="alert alert-info">{{ message }}</div>
     {% endfor %}
+    <section class="surface mb-4">
+        <div class="eyebrow">Tasting information</div>
+        <h2>Tasting details</h2>
+        <p class="muted">Optional details for this tasting. You can update them later.</p>
+        {% if details_error %}<div class="alert alert-danger">{{ details_error }}</div>{% endif %}
+        <form method="post" action="{{ url_for('host_wines') }}">
+            <input type="hidden" name="section" value="details">
+            <div class="row g-3 mb-3">
+                <div class="col-7 col-md-4">
+                    <label class="form-label" for="tasting-date">Date</label>
+                    <input class="form-control" id="tasting-date" name="date" type="date" value="{{ details.get('date', '') }}">
+                </div>
+                <div class="col-5 col-md-3">
+                    <label class="form-label" for="tasting-time">Time</label>
+                    <input class="form-control" id="tasting-time" name="time" type="time" value="{{ details.get('time', '') }}">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="tasting-description">Description</label>
+                <textarea class="form-control" id="tasting-description" name="description" rows="3"
+                          placeholder="A brief note about the tasting">{{ details.get('description', '') }}</textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">Save tasting details</button>
+        </form>
+    </section>
+    <h2>Wine list</h2>
+    <p class="muted">The wine list locks when tasting opens.</p>
     {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
     {% if locked %}<div class="alert alert-warning">Wine setup is locked because tasting has opened.</div>{% endif %}
     <form method="post">

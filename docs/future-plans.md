@@ -73,7 +73,11 @@ Newly published analysis assigns "Tasting participant" when no other personality
   - I wonder if there is a better way to calculate that metric. Because it basically always leans towards the cheaper wine (which, maybe that is always the case). But idk, something to look at. And how to compare to other 'value' numbers from other wines.
 - Maybe a side-panel on the web pages for easier navigation?
   - Like for the different wines, people, etc. I'm thinking semi-like the mkdocs kind of style or something.
-- Can we make the view tasting awards button be 'locked' until the host unlocks it? I'm thinking that when hosting, that would be another action. I'd reveal the wines, we'd discuss that, figure out who brought it. Have the excitement of that and then people would look through the pages a bit. And then I could make another announcement for different awards which would be that page. Just to have it as a 2 phase 'reveal' of these different pieces to keep interest up and longer duration
+- Add a 'joke' ad banner to the bottom of the page.
+  - Like 'sponsored by scenic side of sav' or something would be funny.
+- Could make non-alcoholic a distinction somehow. For now, I'll just put in 0.0 for the alc %. Can figure that out later if want them distinct.
+- Eventually, when tracking peoples tastes over longer periods of time, that will open the door to more stats related to that.
+  - Can include more stupid but funny ones such as 'on fridays taster X perfers Y grape'. But to do that, I'll need a record of the date of the tastings.
 
 ## Event selection
 
