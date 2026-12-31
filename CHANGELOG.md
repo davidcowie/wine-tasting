@@ -4,9 +4,24 @@
 
 ### Added
 
+- Host-controlled setup, tasting, publication and completion stages.
+- Mobile-friendly wine setup and individual or reveal-all controls.
+- Waiting screen while participants await published results.
+- Developer sandbox with seven repeatable browser-testing scenarios.
+- Python dependency requirements and Windows environment setup instructions.
+- Automated tests for the event lifecycle, event selection and grape normalization.
+- Hosting instructions and future plans for cross-event tracking.
 - Downloadable PNG tasting cards with personal ratings, group averages, personality traits and picks.
 - Downloadable event summary PNG with rankings, group statistics and tasting awards.
 - Keepsakes follow the host's wine-name reveal settings.
+
+### Changed
+
+- Calculate results at publication so rankings and personal statistics remain stable.
+- Launch the Flask app through `main.py`.
+- Share event selection across the CLI, environment and analysis, retaining `test3` as the default.
+- Normalize grape labels to lowercase and consistent whitespace.
+- Provide a neutral personality fallback and handle awards with limited rating data.
 
 ## [v0.0.1] - 2025-12-12
 
