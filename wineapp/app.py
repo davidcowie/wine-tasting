@@ -2,7 +2,7 @@ import sys
 import os
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-from flask import Flask, render_template
+from flask import Flask, render_template, send_file, abort
 import pandas as pd
 import os
 import json
@@ -13,6 +13,9 @@ from functools import wraps
 from analysis.generate_analysis import run_analysis
 from event_config import get_event_name
 from wine_data import normalize_grape
+from wineapp.keepsakes import render_card, number
+from io import BytesIO
+import math
 
 from flask import session
 
@@ -113,7 +116,7 @@ def event_state():
 
 @app.before_request
 def route_event_stage():
-    if request.endpoint in {"index", "taster_page", "wine_page", "awards"}:
+    if request.endpoint in {"index", "taster_page", "wine_page", "awards", "event_keepsake", "taster_keepsake"}:
         if event_state() not in {"published", "completed"}:
             return redirect(url_for("waiting"))
 
@@ -496,13 +499,10 @@ def generate_briefs():
 
 
 
-@app.route("/awards/")
-def awards():
-    stats = load_json(os.path.join(DATA_DIR, "taster_stats.json"))
-
+def build_awards(stats):
     awards = []
     if not stats:
-        return render_template("awards.html", awards=awards)
+        return awards
 
     for field, low_label, high_label in (
         ("average", "Harshest Critic", "Most Generous Taster"),
@@ -532,7 +532,90 @@ def awards():
         awards.append(("Most Luxury Biased Taster", max(correlations, key=lambda x: x[1])[0]))
         awards.append(("Enjoyed the cheapest wines the most", min(correlations, key=lambda x: x[1])[0]))
 
-    return render_template("awards.html", awards=awards)
+    return awards
+
+
+@app.route("/awards/")
+def awards():
+    stats = load_json(TASTER_STATS_OUT)
+    return render_template("awards.html", awards=build_awards(stats))
+
+
+def finite_number(value):
+    try:
+        value = float(value)
+        return value if math.isfinite(value) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def event_title():
+    return load_settings().get("event_name") or DATA_SUBFOLDER.replace("_", " ").replace("-", " ").title()
+
+
+def published_card_data(taster_slug=None):
+    """Build cards from published outputs and the current reveal choices."""
+    scores = pd.read_csv(SCORES_OUT).sort_values("Rank", na_position="last")
+    revealed = load_revealed()
+    overall = load_json(OVERALL_OUT)
+    stats = load_json(TASTER_STATS_OUT)
+    responses = pd.read_csv(RESPONSES_FILE)
+    labels = {row["Letter"]: row["Wine Name"] if revealed.get(row["Letter"], False)
+              else row["Letter"] for _, row in scores.iterrows()}
+    averages = {row["Letter"]: finite_number(row["Score"]) for _, row in scores.iterrows()}
+    if taster_slug is None:
+        rows = []
+        for _, row in scores.iterrows():
+            rank = finite_number(row["Rank"])
+            label = labels[row["Letter"]]
+            rows.append({"label": f"{row['Letter']} · {label}" if label != row["Letter"] else label,
+                         "primary": f"#{int(rank)}" if rank is not None else "—",
+                         "secondary": number(averages[row["Letter"]])})
+        awards = build_awards(stats)
+        highlights = [(label, name) for label, name in awards
+                      if label in {"Most Generous Taster", "Most Consistent Palate", "Sweet Tooth"}]
+        return {"title": event_title(), "subtitle": "Published event summary",
+                "metrics": [("Wines", str(len(scores))), ("Tasters", str(len(responses))),
+                            ("Group average", number(finite_number(overall["global_avg"])))],
+                "rows": rows, "awards": highlights}
+
+    matches = responses[responses["name"].apply(slugify) == taster_slug]
+    if matches.empty:
+        abort(404)
+    response = matches.iloc[0]
+    name = response["name"]
+    if name not in stats:
+        abort(404)
+    personal = stats[name]
+    rows = []
+    for letter, label in sorted(labels.items()):
+        score = finite_number(response.get(letter))
+        rows.append({"label": f"{letter} · {label}" if label != letter else letter,
+                     "primary": number(score), "secondary": number(averages[letter])})
+    def pick_label(key):
+        pick = personal.get(key)
+        return labels.get(pick["Letter"], pick["Letter"]) if pick else "—"
+    return {"title": name, "subtitle": f"{event_title()} · Personal tasting card",
+            "metrics": [("Your average", number(finite_number(personal.get("average")))),
+                        ("Group average", number(finite_number(overall["global_avg"]))),
+                        ("Wines rated", str(personal.get("tried_count", 0)))],
+            "traits": personal.get("personality") or ["Tasting participant"],
+            "picks": f"Top pick: {pick_label('top_pick')}   ·   Least favorite: {pick_label('bottom_pick')}",
+            "rows": rows}
+
+
+@app.route("/exports/event.png")
+def event_keepsake():
+    data = published_card_data()
+    return send_file(BytesIO(render_card(data)), mimetype="image/png", as_attachment=True,
+                     download_name=f"{slugify(DATA_SUBFOLDER)}-summary.png")
+
+
+@app.route("/exports/taster/<taster_slug>.png")
+def taster_keepsake(taster_slug):
+    data = published_card_data(taster_slug)
+    return send_file(BytesIO(render_card(data, personal=True)), mimetype="image/png", as_attachment=True,
+                     download_name=f"{slugify(DATA_SUBFOLDER)}-{taster_slug}-card.png")
 
 
 import time

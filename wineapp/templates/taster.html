@@ -16,6 +16,7 @@
 <a class="btn btn-secondary mb-3" href="{{ url_for('index') }}">← Home</a>
 
 <h1>{{ taster_name }}</h1>
+<a class="btn btn-outline-primary mb-3" href="{{ url_for('taster_keepsake', taster_slug=slugify(taster_name)) }}">Download my tasting card · PNG</a>
 
 {% if has_image %}
 {% set photo_path = "tasters/" + taster_name + ".jpg" %}

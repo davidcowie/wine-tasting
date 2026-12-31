@@ -4,7 +4,7 @@ A small Flask app for running a blind wine tasting. Tasters submit scores and co
 
 ## Requirements
 
-Use Python 3.13 (tested on Windows). The basic app needs Flask and pandas. NumPy is installed automatically as a pandas dependency. No OpenAI or xAI SDK is needed.
+Use Python 3.13 (tested on Windows). The basic app needs Flask, pandas and Pillow. NumPy is installed automatically as a pandas dependency. No OpenAI or xAI SDK is needed.
 
 ## Set up on Windows
 
@@ -72,6 +72,12 @@ Results and personal statistics stay hidden during tasting. The host settings pa
 2. Select **Publish results and close submissions** when everyone is ready. This calculates and saves the final statistics.
 3. Select **Reveal** beside each wine letter as you announce the bottles, or **Reveal all wine names** to reveal them together. The host view also lets you hide a name again.
 4. Return to the dashboard to discuss rankings, individual taster pages, wine details and awards.
+
+### Downloading keepsakes
+
+After publication, the dashboard offers **Download event summary · PNG**. Each taster page offers **Download my tasting card · PNG**. The images use the published statistics and the current wine-name reveal settings. Reveal the names you want to include before downloading. Cards are generated on demand and can be saved or shared from the browser.
+
+The bundled DM Serif Display and DM Sans fonts are distributed under the Open Font License. Their license files are in `wineapp/assets/fonts/`.
 
 Published rankings and personal statistics remain fixed. Reveals change wine names only. You can mark the event complete in host settings when finished, then stop the server with Ctrl+C.
 
