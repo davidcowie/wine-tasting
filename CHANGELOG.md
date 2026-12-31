@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [v0.0.2] - 2026-31-12
+
 ### Added
 
 - Host-controlled setup, tasting, publication and completion stages.
