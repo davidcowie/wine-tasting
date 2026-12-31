@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Wine setup</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="p-3 p-md-4">
+<main class="container">
+    <a class="btn btn-secondary mb-3" href="{{ url_for('manage_reveal') }}">Back to host settings</a>
+    <h1>Tasting setup</h1>
+    <p>Enter the wines and match each letter to its bottle. Changes are available until tasting opens.</p>
+    {% for message in get_flashed_messages() %}
+    <div class="alert alert-info">{{ message }}</div>
+    {% endfor %}
+    {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+    {% if locked %}<div class="alert alert-warning">Wine setup is locked because tasting has opened.</div>{% endif %}
+    <form method="post">
+        <fieldset {% if locked %}disabled{% endif %}>
+        <div id="wine-rows">
+        {% for row in rows %}
+            <div class="wine-row border rounded p-3 mb-3">
+                <div class="row g-2">
+                    <div class="col-4 col-md-2"><label>Letter<input class="form-control letter" name="letter" maxlength="1" value="{{ row.get('Letter', '') }}" required></label></div>
+                    <div class="col-8 col-md-4"><label>Wine name<input class="form-control" name="wine_name" value="{{ row.get('Wine Name', '') }}" required></label></div>
+                    <div class="col-12 col-md-3"><label>Grape<input class="form-control" name="grape" value="{{ row.get('Grape', '') }}"></label></div>
+                    <div class="col-4 col-md-1"><label>Year<input class="form-control" name="year" type="number" min="1000" max="9999" value="{{ row.get('Year', '') }}" required></label></div>
+                    <div class="col-4 col-md-1"><label>Price<input class="form-control" name="price" type="number" min="0.01" step="any" value="{{ row.get('Price', '') }}" required></label></div>
+                    <div class="col-4 col-md-1"><label>ABV %<input class="form-control" name="abv" type="number" min="0" max="100" step="any" value="{{ row.get('ABV', '') }}"></label></div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary mt-2 remove-wine">Remove wine</button>
+            </div>
+        {% endfor %}
+        </div>
+        <button type="button" id="add-wine" class="btn btn-outline-primary">Add wine</button>
+        <button type="submit" class="btn btn-primary">Save wine list</button>
+        </fieldset>
+    </form>
+</main>
+<template id="wine-template">
+    <div class="wine-row border rounded p-3 mb-3">
+        <div class="row g-2">
+            <div class="col-4 col-md-2"><label>Letter<input class="form-control letter" name="letter" maxlength="1" required></label></div>
+            <div class="col-8 col-md-4"><label>Wine name<input class="form-control" name="wine_name" required></label></div>
+            <div class="col-12 col-md-3"><label>Grape<input class="form-control" name="grape"></label></div>
+            <div class="col-4 col-md-1"><label>Year<input class="form-control" name="year" type="number" min="1000" max="9999" required></label></div>
+            <div class="col-4 col-md-1"><label>Price<input class="form-control" name="price" type="number" min="0.01" step="any" required></label></div>
+            <div class="col-4 col-md-1"><label>ABV %<input class="form-control" name="abv" type="number" min="0" max="100" step="any"></label></div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary mt-2 remove-wine">Remove wine</button>
+    </div>
+</template>
+<script>
+const rows = document.getElementById("wine-rows");
+function addWine() {
+    const used = Array.from(rows.querySelectorAll(".letter"), input => input.value.toUpperCase());
+    const letter = Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ").find(value => !used.includes(value));
+    if (!letter) return;
+    const row = document.getElementById("wine-template").content.cloneNode(true);
+    row.querySelector(".letter").value = letter;
+    rows.appendChild(row);
+}
+document.getElementById("add-wine").addEventListener("click", addWine);
+rows.addEventListener("click", event => {
+    if (event.target.classList.contains("remove-wine")) event.target.closest(".wine-row").remove();
+});
+if (!rows.children.length && !document.querySelector("fieldset").disabled) addWine();
+</script>
+</body>
+</html>

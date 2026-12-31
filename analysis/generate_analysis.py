@@ -175,7 +175,7 @@ def run_analysis(base_data_dir: str = "test"):
 
         valid_scores = scored["Score"]
         # All scores within a 1 point band
-        if valid_scores.max() - valid_scores.min() < 1:
+        if num_scored >= 2 and valid_scores.max() - valid_scores.min() < 1:
             personality.append("Stone-faced judge")
         # Gave multiple 9+ ratings
         if (valid_scores >= 9).sum() >= 2:
@@ -250,7 +250,8 @@ def run_analysis(base_data_dir: str = "test"):
         elif avg_comment_len < 10 and avg_comment_len > 0:
             personality.append("Person of few words")
 
-        ## TODO: If there aren't any personality, make sure to add one
+        if not personality:
+            personality.append("Tasting participant")
 
         # Character and word counts
         total_chars = comment_lengths.sum()

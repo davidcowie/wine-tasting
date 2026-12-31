@@ -6,6 +6,9 @@ from flask import Flask, render_template
 import pandas as pd
 import os
 import json
+import csv
+import threading
+from functools import wraps
 
 from analysis.generate_analysis import run_analysis
 
@@ -86,8 +89,42 @@ def slugify(text: str) -> str:
 
 app.jinja_env.globals["slugify"] = slugify
 
+# Serialize CSV writes and publication in the local, single-process server.
+event_write_lock = threading.RLock()
+
+
+def serialized_event_write(fn):
+    @wraps(fn)
+    def wrapped(*args, **kwargs):
+        with event_write_lock:
+            return fn(*args, **kwargs)
+    return wrapped
+
+
+def event_state():
+    settings = load_settings()
+    # Existing events with responses remain published.
+    return settings.get("event_state", "published" if has_responses() else "setup")
+
+
+@app.before_request
+def route_event_stage():
+    if request.endpoint in {"index", "taster_page", "wine_page", "awards"}:
+        if event_state() not in {"published", "completed"}:
+            return redirect(url_for("waiting"))
+
+
+@app.route("/waiting/")
+def waiting():
+    if event_state() in {"published", "completed"}:
+        return redirect(url_for("index"))
+    return render_template("waiting.html", state=event_state())
+
+
 @app.route("/")
 def index():
+    if not os.path.exists(SCORES_OUT) or not os.path.exists(RESPONSES_FILE):
+        return render_template("event_pending.html", has_wines=os.path.exists(WINES_FILE))
     scores = pd.read_csv(os.path.join(DATA_DIR, "wine_score_summary.csv"))
     variability = pd.read_csv(os.path.join(DATA_DIR, "wine_variability.csv"))
     responses = pd.read_csv(os.path.join(DATA_DIR, "responses.csv"))
@@ -131,11 +168,9 @@ def taster_page(taster_slug):
     # Build slug -> name lookup
     responses["slug"] = responses["name"].apply(slugify)
     raw = responses[responses["slug"] == taster_slug]
-    row = raw.iloc[0]
-    # print(row)
-    # print(type(row))
-    if row.empty:
+    if raw.empty:
         return f"<h1>No taster named {taster_slug}</h1>", 404
+    row = raw.iloc[0]
     # Grab the taster_name
     taster_name = row["name"]
 
@@ -176,6 +211,13 @@ def taster_page(taster_slug):
 
     # taster stats
     tstats = stats[taster_name]
+    if not tstats.get("personality"):
+        tstats["personality"] = ["Tasting participant"]
+    revealed = load_revealed()
+    for pick in ("top_pick", "bottom_pick"):
+        if tstats.get(pick):
+            item = tstats[pick]
+            item["Wine Display"] = item["Wine Name"] if revealed.get(item["Letter"], False) else item["Letter"]
 
     # print(df)
     # Check if taster has an image
@@ -253,25 +295,148 @@ def manage_reveal():
     if not session.get("logged_in"):
         return render_template("manage_reveal_login.html")
 
-    # At this point, user is logged in
-    # Handle toggle ignore submission
-    if request.method == "POST" and "toggle_ignore" in request.form:
-        settings = load_settings()
-        settings["ignore_submissions"] = not settings.get("ignore_submissions", False)
-        save_settings(settings)
-        flash(f"Submissions are now {'ignored' if settings['ignore_submissions'] else 'accepted'}")
-
-    # Load current state for page
+    state = event_state()
     revealed = load_revealed()
     letters = [{"letter": k, "revealed": v} for k, v in revealed.items()]
-    settings = load_settings()
-    ignore = settings.get("ignore_submissions", False)
+    return render_template("manage_reveal.html", letters=letters, state=state,
+                           response_count=response_count(), has_wines=os.path.exists(WINES_FILE))
 
-    return render_template("manage_reveal.html", letters=letters, ignore=ignore)
+
+def response_count():
+    if not has_responses():
+        return 0
+    with open(RESPONSES_FILE, newline="", encoding="utf-8-sig") as f:
+        return sum(1 for _ in csv.DictReader(f))
+
+
+@app.route("/host/event/<action>", methods=["POST"])
+@serialized_event_write
+def change_event_state(action):
+    if not session.get("logged_in"):
+        return redirect(url_for("manage_reveal"))
+    state = event_state()
+    settings = load_settings()
+    if action == "open" and state == "setup" and os.path.exists(WINES_FILE):
+        save_revealed({letter: False for letter in load_wines()["Letter"].unique()})
+        settings.update(event_state="tasting", ignore_submissions=False)
+        save_settings(settings)
+        flash("Tasting is open.")
+    elif action == "publish" and state == "tasting" and has_responses():
+        responses = pd.read_csv(RESPONSES_FILE)
+        score_cols = [c for c in responses.columns if len(c) == 1 and c.isalpha()]
+        if not any(pd.to_numeric(responses[c], errors="coerce").notna().any() for c in score_cols):
+            flash("At least one numeric score is needed to publish results.")
+            return redirect(url_for("manage_reveal"))
+        # Close collection before computing the published snapshot.
+        settings["ignore_submissions"] = True
+        save_settings(settings)
+        try:
+            run_analysis(DATA_SUBFOLDER)
+        except Exception:
+            settings["ignore_submissions"] = False
+            save_settings(settings)
+            app.logger.exception("Could not publish event")
+            flash("Publication failed. Submissions remain open.")
+            return redirect(url_for("manage_reveal"))
+        settings["event_state"] = "published"
+        save_settings(settings)
+        flash("Results published. Wine names can now be revealed.")
+    elif action == "complete" and state == "published":
+        settings["event_state"] = "completed"
+        save_settings(settings)
+        flash("Event marked complete. Published results remain available.")
+    else:
+        flash("This action is unavailable in the current event stage.")
+    return redirect(url_for("manage_reveal"))
+
+
+@app.route("/reveal_all", methods=["POST"])
+def reveal_all():
+    if not session.get("logged_in"):
+        return redirect(url_for("manage_reveal"))
+    if event_state() not in {"published", "completed"}:
+        return redirect(url_for("manage_reveal"))
+    revealed = load_revealed()
+    save_revealed({letter: True for letter in revealed})
+    flash("All wine names are revealed.")
+    return redirect(url_for("manage_reveal"))
+
+
+def has_responses():
+    if not os.path.exists(RESPONSES_FILE):
+        return False
+    with open(RESPONSES_FILE, newline="", encoding="utf-8-sig") as f:
+        return next(csv.DictReader(f), None) is not None
+
+
+@app.route("/host/wines", methods=["GET", "POST"])
+@serialized_event_write
+def host_wines():
+    if not session.get("logged_in"):
+        return redirect(url_for("manage_reveal"))
+    locked = event_state() != "setup" or has_responses()
+    fields = ["Letter", "Wine Name", "Grape", "Year", "Price", "ABV"]
+    rows = []
+    extra_fields = []
+    if os.path.exists(WINES_FILE):
+        with open(WINES_FILE, newline="", encoding="utf-8-sig") as f:
+            reader = csv.DictReader(f)
+            extra_fields = [key for key in (reader.fieldnames or []) if key not in fields]
+            rows = list(reader)
+    error = None
+    if request.method == "POST" and not locked:
+        letters = request.form.getlist("letter")
+        names = request.form.getlist("wine_name")
+        grapes = request.form.getlist("grape")
+        years = request.form.getlist("year")
+        prices = request.form.getlist("price")
+        abvs = request.form.getlist("abv")
+        submitted = list(zip(letters, names, grapes, years, prices, abvs))
+        rows = []
+        seen = set()
+        original = {}
+        if os.path.exists(WINES_FILE):
+            with open(WINES_FILE, newline="", encoding="utf-8-sig") as f:
+                original = {r["Letter"]: r for r in csv.DictReader(f)}
+        for letter, name, grape, year, price, abv in submitted:
+            letter = letter.strip().upper()
+            row = dict(original.get(letter, {}))
+            row.update(dict(zip(fields, [letter, name.strip(), grape.strip(), year.strip(), price.strip(), abv.strip()])))
+            rows.append(row)
+            if not re.fullmatch(r"[A-Z]", letter) or letter in seen:
+                error = "Each wine needs a unique letter from A to Z."
+            elif not row["Wine Name"]:
+                error = "Each wine needs a name."
+            else:
+                try:
+                    if not 1000 <= int(row["Year"]) <= 9999 or not 0 < float(row["Price"]) < float("inf"):
+                        raise ValueError
+                    if row["ABV"] and not 0 <= float(row["ABV"]) <= 100:
+                        raise ValueError
+                except ValueError:
+                    error = "Enter a valid year, positive price and optional ABV between 0 and 100."
+            seen.add(letter)
+        if not rows:
+            error = "Add at least one wine."
+        if not error:
+            os.makedirs(DATA_DIR, exist_ok=True)
+            with open(WINES_FILE, "w", newline="", encoding="utf-8") as f:
+                writer = csv.DictWriter(f, fieldnames=fields + extra_fields, extrasaction="ignore")
+                writer.writeheader()
+                writer.writerows(rows)
+            revealed = load_revealed() if os.path.exists(REVEALED_FILE) else {}
+            save_revealed({row["Letter"]: revealed.get(row["Letter"], False) for row in rows})
+            flash("Wine list saved.")
+            return redirect(url_for("host_wines"))
+    elif request.method == "POST":
+        flash("Wine setup is locked after the first submission.")
+    return render_template("host_wines.html", rows=rows, locked=locked, error=error)
 
 
 @app.route("/reveal/<letter>", methods=["POST"])
 def reveal_wine(letter):
+    if event_state() not in {"published", "completed"}:
+        return jsonify({"success": False, "error": "Publish results first"}), 400
     letter = letter.upper()
     revealed = load_revealed()
     if letter in revealed:
@@ -284,6 +449,8 @@ def reveal_wine(letter):
 
 @app.route("/toggle_reveal/<letter>", methods=["POST"])
 def toggle_reveal(letter):
+    if event_state() not in {"published", "completed"}:
+        return jsonify({"success": False, "error": "Publish results first"}), 400
     letter = letter.upper()
     revealed = load_revealed()
     if letter in revealed:
@@ -328,56 +495,37 @@ def generate_briefs():
 def awards():
     stats = load_json(os.path.join(DATA_DIR, "taster_stats.json"))
 
-    # Fun generated awards
     awards = []
-    # Most Generous
-    gen = max(stats.items(), key=lambda x: x[1]["average"])
-    awards.append(("Most Generous Taster", gen[0]))
+    if not stats:
+        return render_template("awards.html", awards=awards)
 
-    # Harsh Critic
-    harsh = min(stats.items(), key=lambda x: x[1]["average"])
-    awards.append(("Harshest Critic", harsh[0]))
+    for field, low_label, high_label in (
+        ("average", "Harshest Critic", "Most Generous Taster"),
+        ("std", "Most Consistent Palate", "Most Unpredictable Taster"),
+    ):
+        candidates = [(name, data[field]) for name, data in stats.items()
+                      if data.get(field) is not None]
+        if candidates:
+            awards.append((low_label, min(candidates, key=lambda x: x[1])[0]))
+            awards.append((high_label, max(candidates, key=lambda x: x[1])[0]))
 
-    # Most Consistent (lowest std)
-    consistent = min(stats.items(), key=lambda x: x[1]["std"])
-    awards.append(("Most Consistent Palate", consistent[0]))
+    for label, pick in (("Most Talkative Taster", max), ("Most Silent Taster", min)):
+        name, data = pick(stats.items(), key=lambda x: x[1]["total_comment_chars"])
+        awards.append((label, f"{name} - {data['total_comment_words']} words"))
 
-    # Most Unpredictable
-    wild = max(stats.items(), key=lambda x: x[1]["std"])
-    awards.append(("Most Unpredictable Taster", wild[0]))
-
-    talkative = max(stats.items(), key=lambda x: x[1]["total_comment_chars"])
-    awards.append(("Most Talkative  Taster", f"{talkative[0]} - {talkative[1]['total_comment_words']} words"))
-
-    silent = min(stats.items(), key=lambda x: x[1]["total_comment_chars"])
-    awards.append(("Most Silent Taster", f"{silent[0]} - {silent[1]['total_comment_words']} words"))
-
-    # Sweet tooth
-    sweet = max(stats.items(), key=lambda x: x[1]["flavor_data"]["sweet_count"])
-    # print(sweet)
-    if sweet[1]["flavor_data"]["sweet_count"] > 0:
+    sweet = max(stats.items(), key=lambda x: x[1].get("flavor_data", {}).get("sweet_count", 0))
+    if sweet[1].get("flavor_data", {}).get("sweet_count", 0) > 0:
         awards.append(("Sweet Tooth", sweet[0]))
-
-    # Most Contrarian Taster
     contrarian = max(stats.items(), key=lambda x: x[1].get("contrarian_score", 0))
-    # Just show it anyway
-    # if contrarian[1]["contrarian_score"] > 0.5:
     awards.append(("Most Contrarian", contrarian[0]))
-    # Most Price-Blind Taster
-    price_blind = min(
-        (t for t in stats.items() if t[1].get("price_correlation") is not None),
-        key=lambda x: abs(x[1]["price_correlation"])
-    )
-    awards.append(("Most Price-Blind Taster", price_blind[0]))
 
-    luxury_biased = max((t for t in stats.items() if t[1].get("price_correlation") is not None),
-        key=lambda x: x[1]["price_correlation"])
-    awards.append(("Most Luxury biased Taster", luxury_biased[0]))
-
-    bargain_hunter = min((t for t in stats.items() if t[1].get("price_correlation") is not None),
-        key=lambda x: x[1]["price_correlation"])
-    awards.append(("Enjoyed the cheapest wines the most", bargain_hunter[0]))
-
+    correlations = [(name, data["price_correlation"]) for name, data in stats.items()
+                    if data.get("price_correlation") is not None
+                    and pd.notna(data["price_correlation"])]
+    if correlations:
+        awards.append(("Most Price-Blind Taster", min(correlations, key=lambda x: abs(x[1]))[0]))
+        awards.append(("Most Luxury Biased Taster", max(correlations, key=lambda x: x[1])[0]))
+        awards.append(("Enjoyed the cheapest wines the most", min(correlations, key=lambda x: x[1])[0]))
 
     return render_template("awards.html", awards=awards)
 
@@ -388,12 +536,18 @@ import csv
 
 @app.route("/submit", methods=["GET"])
 def submit_form_blank():
+    if event_state() != "tasting":
+        return redirect(url_for("waiting"))
+    if not os.path.exists(WINES_FILE):
+        return render_template("event_pending.html", has_wines=False)
     # No name yet -> ask for name only
     return render_template("enter_name.html")
 
 
 @app.route("/submit_user")
 def submit_user():
+    if event_state() != "tasting":
+        return redirect(url_for("waiting"))
     name = request.args.get("name", "").strip()
     if not name:
         return redirect(url_for("submit_form_blank"))
@@ -402,6 +556,8 @@ def submit_user():
 
 @app.route("/submit/<taster>", methods=["GET"])
 def submit_for_user(taster):
+    if event_state() != "tasting":
+        return redirect(url_for("waiting"))
     wines = load_wines()
     letters = sorted(wines["Letter"].unique())
     return render_template("submit.html", taster=taster, letters=letters)
@@ -416,7 +572,10 @@ def submit_form():
 
 
 @app.route("/submit/<taster>", methods=["POST"])
+@serialized_event_write
 def submit_data(taster):
+    if event_state() != "tasting":
+        return redirect(url_for("waiting"))
     settings = load_settings()
     if settings.get("ignore_submissions", False):
         return "Submissions are temporarily disabled.", 403
@@ -449,12 +608,7 @@ def submit_data(taster):
     # Save updated CSV
     df.to_csv(RESPONSES_FILE, index=False)
 
-    # Re-run and generate the analysis
-    run_analysis(DATA_SUBFOLDER)
-
-    # Redirect directly to the taster’s personal page
-    return redirect(url_for("taster_page", taster_slug=slugify(taster)))
-
+    return redirect(url_for("waiting"))
 
 
 
@@ -490,13 +644,18 @@ Might try that, cause then would be easier to get pics of people to show up.
 
 def run_app(host="127.0.0.1", port=8000):
     """Initialize missing event state and start the local Flask server."""
-    wines = load_wines()
-    letters = sorted(wines["Letter"].unique())
+    os.makedirs(DATA_DIR, exist_ok=True)
+    letters = sorted(load_wines()["Letter"].unique()) if os.path.exists(WINES_FILE) else []
     if not os.path.exists(REVEALED_FILE):
         save_revealed({letter: False for letter in letters})
     if not os.path.exists(SETTINGS_FILE):
-        save_settings({"ignore_submissions": False})
-    if os.path.exists(RESPONSES_FILE):
+        save_settings({"ignore_submissions": False, "event_state": "setup"})
+    settings = load_settings()
+    if "event_state" not in settings:
+        settings["event_state"] = "published" if has_responses() else "setup"
+        settings["ignore_submissions"] = settings["event_state"] == "published"
+        save_settings(settings)
+    if settings["event_state"] in {"published", "completed"} and has_responses() and not os.path.exists(SCORES_OUT):
         run_analysis(DATA_SUBFOLDER)
     app.run(host=host, port=port, debug=False)
 
