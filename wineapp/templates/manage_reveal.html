@@ -9,10 +9,38 @@
 </head>
 <body class="p-4">
 
-<h1>🍷 Manage Wine Reveals</h1>
+<h1>🍷 Host Settings</h1>
 
 <a class="btn btn-secondary mb-3" href="{{ url_for('index') }}">← Back</a>
 
+<a class="btn btn-primary mb-3" href="{{ url_for('host_wines') }}">Tasting setup / Edit wines</a>
+{% for message in get_flashed_messages() %}
+<div class="alert alert-info">{{ message }}</div>
+{% endfor %}
+<section class="border rounded p-3 mb-4">
+    <h2>Event lifecycle</h2>
+    <p>Stage: <strong>{{ state | title }}</strong> · {{ response_count }} submissions</p>
+    {% if state == "setup" %}
+    <p>Prepare the wine list, then open tasting for participants.</p>
+    <form method="post" action="{{ url_for('change_event_state', action='open') }}">
+        <button class="btn btn-success" {% if not has_wines %}disabled{% endif %}>Open tasting</button>
+    </form>
+    {% elif state == "tasting" %}
+    <p>Participants see a waiting page after submitting. Publish when everyone is ready.</p>
+    <form method="post" action="{{ url_for('change_event_state', action='publish') }}">
+        <button class="btn btn-primary" {% if not response_count %}disabled{% endif %}>Publish results and close submissions</button>
+    </form>
+    {% elif state == "published" %}
+    <p>Results are published and submissions are closed.</p>
+    <form method="post" action="{{ url_for('change_event_state', action='complete') }}">
+        <button class="btn btn-secondary">Mark event complete</button>
+    </form>
+    {% else %}
+    <p>Event complete. Published results remain available.</p>
+    {% endif %}
+</section>
+
+{% if state in ["published", "completed"] %}
 <p>Click a button to reveal or hide each wine. Status is shown next to the letter.</p>
 
 
@@ -36,6 +64,10 @@
     </tbody>
 </table>
 
+<form method="POST" action="{{ url_for('reveal_all') }}" class="mb-4">
+    <button type="submit" class="btn btn-primary">Reveal all wine names</button>
+</form>
+
 <script>
 document.querySelectorAll(".toggle-btn").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -57,13 +89,7 @@ document.querySelectorAll(".toggle-btn").forEach(btn => {
 });
 </script>
 
-<form method="POST" action="{{ url_for('manage_reveal') }}">
-    <input type="hidden" name="toggle_ignore" value="1">
-    <button type="submit" class="btn btn-{{ 'danger' if ignore else 'success' }}">
-        {{ 'Ignore Submissions' if not ignore else 'Accept Submissions' }}
-    </button>
-</form>
-<p>Status: <strong>{{ 'Ignoring new submissions' if ignore else 'Accepting submissions' }}</strong></p>
+{% endif %}
 
 </body>
 </html>

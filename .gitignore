@@ -224,3 +224,6 @@ __marimo__/
 
 # Local IDE settings
 .idea/
+
+# Disposable developer tasting event
+/data/dev_sandbox/

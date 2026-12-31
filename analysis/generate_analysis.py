@@ -2,10 +2,20 @@ import pandas as pd
 import os
 import json
 
+if __package__ in {None, ""}:
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from event_config import get_event_name
+from wine_data import normalize_grape
+
 
 def load_wines(filepath: str):
     """Load the wine mapping file (Letter -> Name, Year, Price)."""
-    return pd.read_csv(filepath)
+    wines = pd.read_csv(filepath)
+    if "Grape" in wines:
+        wines["Grape"] = wines["Grape"].map(normalize_grape)
+    return wines
 
 
 def load_responses(filepath: str):
@@ -18,7 +28,8 @@ def load_responses(filepath: str):
 
 
 
-def run_analysis(base_data_dir: str = "test"):
+def run_analysis(base_data_dir: str | None = None):
+    base_data_dir = get_event_name(base_data_dir)
     DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data", base_data_dir)
 
     # Required input files
@@ -175,7 +186,7 @@ def run_analysis(base_data_dir: str = "test"):
 
         valid_scores = scored["Score"]
         # All scores within a 1 point band
-        if valid_scores.max() - valid_scores.min() < 1:
+        if num_scored >= 2 and valid_scores.max() - valid_scores.min() < 1:
             personality.append("Stone-faced judge")
         # Gave multiple 9+ ratings
         if (valid_scores >= 9).sum() >= 2:
@@ -250,7 +261,8 @@ def run_analysis(base_data_dir: str = "test"):
         elif avg_comment_len < 10 and avg_comment_len > 0:
             personality.append("Person of few words")
 
-        ## TODO: If there aren't any personality, make sure to add one
+        if not personality:
+            personality.append("Tasting participant")
 
         # Character and word counts
         total_chars = comment_lengths.sum()
@@ -366,5 +378,4 @@ def calc_overall_stats(merged):
 
 
 if __name__ == "__main__":
-    # run_analysis("test")
-    run_analysis("test2")
+    run_analysis()
