@@ -55,7 +55,14 @@ Newly published analysis assigns "Tasting participant" when no other personality
 - Want a way to produce something that tasters can 'take home' with the results.
   - Maybe something they could screen shot? or an image itself?
   - Could have a summary of all wines? and then each tasters page could be saved as an image? Maybe each page just has an export button? Doesn't need to be live. I think it is better to think of it as an image (meaning it doesn't have live links, etc.). That isn't the point. It is just to have a way to quickly save the rankings, or if their personality is funny, they can save it for a memory.
-
+- Update the page style and look. Make a bit more fun.
+- Add in more profile pictures for specific people.
+  - This is also tied into having 'users' tracked somewhere other than just in a single events submissions file.
+  - So, I wonder for the users/tasters, how we want to track that. Because for me (a single host), I would be fine tracking all users ever in a single file. (meaning it is outside of a single event).
+    - But maybe it still needs to be encapsulated somehow?
+    - Like so I could have test users and data (the dev_sandbox).
+- Add in a hook to have an AI agent read tasters comments/reviews and provide a short funny paragraph review of their review.
+  - Need to make sure this doesn't always run (because I imagine it will cost tokens). So, might be disabled by default and the host can select if we want that analysis to run. Some way of protecting that. And wouldn't want/need to re-run that for previous events necessarily.
 
 ## Event selection
 
