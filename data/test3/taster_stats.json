@@ -36,6 +36,10 @@
     "middle_of_the_road_score": 0.42857142857142855,
     "price_correlation": 0.7819473869161996,
     "flavor_data": {
+      "acidic_count": 0,
+      "fruity_count": 0,
+      "herbal_count": 0,
+      "oaky_count": 0,
       "sweet_count": 0
     }
   },
@@ -75,8 +79,12 @@
     "num_comments": 4,
     "contrarian_score": 0.5714285714285714,
     "middle_of_the_road_score": 0.2857142857142857,
-    "price_correlation": -0.6082395630205858,
+    "price_correlation": -0.6082395630205859,
     "flavor_data": {
+      "acidic_count": 0,
+      "fruity_count": 1,
+      "herbal_count": 0,
+      "oaky_count": 0,
       "sweet_count": 1
     }
   },
@@ -115,8 +123,12 @@
     "num_comments": 2,
     "contrarian_score": 0.7142857142857143,
     "middle_of_the_road_score": 0.14285714285714285,
-    "price_correlation": -0.03473107255042924,
+    "price_correlation": -0.03473107255042925,
     "flavor_data": {
+      "acidic_count": 0,
+      "fruity_count": 0,
+      "herbal_count": 0,
+      "oaky_count": 0,
       "sweet_count": 0
     }
   },
@@ -153,6 +165,10 @@
     "middle_of_the_road_score": 0.0,
     "price_correlation": null,
     "flavor_data": {
+      "acidic_count": 0,
+      "fruity_count": 0,
+      "herbal_count": 0,
+      "oaky_count": 0,
       "sweet_count": 0
     }
   },
@@ -187,8 +203,12 @@
     "num_comments": 3,
     "contrarian_score": 1.0,
     "middle_of_the_road_score": 0.0,
-    "price_correlation": -0.3060981402505182,
+    "price_correlation": -0.3060981402505181,
     "flavor_data": {
+      "acidic_count": 0,
+      "fruity_count": 0,
+      "herbal_count": 0,
+      "oaky_count": 0,
       "sweet_count": 0
     }
   },
@@ -226,6 +246,10 @@
     "middle_of_the_road_score": 0.0,
     "price_correlation": 0.5957632896191253,
     "flavor_data": {
+      "acidic_count": 0,
+      "fruity_count": 0,
+      "herbal_count": 0,
+      "oaky_count": 0,
       "sweet_count": 0
     }
   }
