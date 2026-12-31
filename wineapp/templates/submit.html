@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rate Wines – {{ taster }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet"
+     href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="p-4">
+
+<div class="container">
+
+<h1 class="mb-4">🍷 {{ taster }}'s Wine Ratings</h1>
+
+<form method="POST" id="wineForm">
+
+  <div class="mb-3">
+      <label class="form-label fw-bold">Name</label>
+      <input class="form-control" name="name" value="{{ taster }}" readonly>
+  </div>
+
+  <hr>
+
+  {% for letter in letters %}
+  <div class="mb-4 p-3 border rounded">
+      <h4>Wine {{ letter }}</h4>
+
+      <label class="form-label">Score (1–10)</label>
+
+        <div class="d-flex align-items-center gap-3">
+            <input type="range" class="form-range"
+                   name="{{ letter }}"
+                   min="1" max="10" step="0.1"
+                   id="slider_{{ letter }}"
+                   value="5"
+                   oninput="document.getElementById('score_{{ letter }}').textContent = this.value;">
+
+            <span id="score_{{ letter }}" class="fw-bold">5</span>
+        </div>
+
+        <div class="form-check mt-2">
+            <input class="form-check-input"
+                   type="checkbox"
+                   id="dnt_{{ letter }}"
+                   name="dnt_{{ letter }}"
+                   onclick="
+                        const slider = document.getElementById('slider_{{ letter }}');
+                        const label = document.getElementById('score_{{ letter }}');
+                        const comment = document.getElementById('comment_{{ letter }}');
+
+                        if (this.checked) {
+                            slider.disabled = true;
+                            label.textContent = 'DNT';
+
+                            comment.value = '';
+                            comment.disabled = true;
+                        } else {
+                            slider.disabled = false;
+                            label.textContent = slider.value;
+
+                            comment.disabled = false;
+                        }
+                   ">
+            <label class="form-check-label" for="dnt_{{ letter }}">
+                Did Not Try
+            </label>
+        </div>
+
+      <label class="form-label mt-2">Comments</label>
+      <textarea class="form-control" name="{{ letter }}_Comments" id="comment_{{ letter }}" rows="2"></textarea>
+  </div>
+  {% endfor %}
+
+  <button type="submit" class="btn btn-primary btn-lg mt-3">Submit Ratings</button>
+</form>
+
+</div>
+
+<!--Seems to work-->
+<script>
+// Handle DNT checkbox toggle
+function handleDNTToggle(letter, checked) {
+    let slider = document.getElementById('slider_' + letter);
+    let label = document.getElementById('score_' + letter);
+    let comment = document.getElementById('comment_' + letter);
+
+    if (checked) {
+        slider.disabled = true;
+        label.textContent = 'DNT';
+        comment.value = '';
+        comment.disabled = true;
+    } else {
+        slider.disabled = false;
+        label.textContent = slider.value;
+        comment.disabled = false;
+    }
+}
+
+// Save form state to localStorage
+const form = document.getElementById('wineForm');
+const storageKey = 'wineForm_{{ taster|replace(" ", "_") }}';
+
+// Load saved values
+window.addEventListener('DOMContentLoaded', () => {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    for (const [key, value] of Object.entries(saved)) {
+        const el = document.getElementsByName(key)[0];
+        if (!el) continue;
+        if (el.type === 'checkbox') {
+            el.checked = value;
+            handleDNTToggle(key.replace('dnt_', ''), value);
+        } else if (el.type === 'range') {
+            el.value = value;
+            document.getElementById('score_' + key).textContent = value;
+        } else {
+            el.value = value;
+        }
+    }
+});
+
+// Save on input changes
+form.addEventListener('input', (e) => {
+    const data = {};
+    new FormData(form).forEach((value, key) => {
+        if (value === '') return; // skip empty
+        data[key] = value;
+    });
+    // also save checkboxes explicitly
+    form.querySelectorAll('input[type=checkbox]').forEach(cb => {
+        data[cb.name] = cb.checked;
+    });
+    localStorage.setItem(storageKey, JSON.stringify(data));
+});
+
+// Optional: Clear localStorage on successful submit
+form.addEventListener('submit', () => {
+    localStorage.removeItem(storageKey);
+});
+// Warn user before leaving page if the form isn’t submitted
+let formSubmitted = false;
+document.querySelector("form").addEventListener("submit", () => {
+    formSubmitted = true;
+    localStorage.removeItem(formKey); // optional: clear saved form on submit
+});
+
+window.addEventListener("beforeunload", function (e) {
+    if (!formSubmitted) {
+        e.preventDefault();
+        e.returnValue = "You have unsaved changes. Are you sure you want to leave?";
+    }
+});
+</script>
+
+
+
+</body>
+</html>

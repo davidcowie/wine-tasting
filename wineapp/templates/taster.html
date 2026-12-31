@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ taster_name }}'s Tasting Results</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet"
+     href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="p-4">
+
+<!--<a class="btn btn-secondary mb-3" href="/">← Home</a>-->
+<a class="btn btn-secondary mb-3" href="{{ url_for('index') }}">← Home</a>
+
+<h1>{{ taster_name }}</h1>
+
+{% if has_image %}
+{% set photo_path = "tasters/" + taster_name + ".jpg" %}
+<img src="{{ url_for('static', filename=photo_path) }}"
+     class="img-thumbnail mb-3" width="200"
+     onerror="this.style.display='none';">
+{% endif %}
+
+<!-- Summary Section -->
+<h3>Top Pick</h3>
+<p>
+    {{ stats.top_pick["Wine Display"] }} ({{ stats.top_pick["Letter"] }})
+    – Score: {{ stats.top_pick["Score"] }}
+</p>
+
+<h3>Least Favorite</h3>
+<p>
+    {{ stats.bottom_pick["Wine Display"] }} ({{ stats.bottom_pick["Letter"] }})
+    – Score: {{ stats.bottom_pick["Score"] }}
+</p>
+
+<h3>🎭 Personality Overview</h3>
+<ul>
+    {% for trait in stats.personality %}
+    <li>{{ trait }}</li>
+    {% endfor %}
+</ul>
+
+<h3 class="mt-5">📈 Scores vs Overall Average</h3>
+<p>Group Average: {{ "%.2f"|format(global_avg) }}</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Wine</th><th>Score</th><th>Comment</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for _, row in table.iterrows() %}
+        <tr>
+            <td>{{ row["Wine Display"] }} ({{ row.Letter }})</td>
+            <td>
+                {{ row.Score }}
+
+                {% if row.Score != "DNT" %}
+                    {% set diff = row.Score - row.WineAvg %}
+                    {% if diff > 0 %}
+                        <span class="text-success">(+{{ "%.2f"|format(diff) }})</span>
+                    {% elif diff < 0 %}
+                        <span class="text-danger">({{ "%.2f"|format(diff) }})</span>
+                    {% endif %}
+                {% endif %}
+            </td>
+            <td>{{ row.TasterComment }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+
+<h3>📊 Rating Distribution</h3>
+<canvas id="distChart" width="400" height="200"></canvas>
+
+<script>
+    const data = {
+        labels: {{ stats.distribution.keys() | list | tojson }},
+        datasets: [{
+            label: 'Scores',
+            data: {{ stats.distribution.values() | list | tojson }},
+            backgroundColor: '#8e44ad'
+        }]
+    };
+
+    new Chart(document.getElementById('distChart'), {
+        type: 'bar',
+        data: data,
+        options: { scales: { y: { beginAtZero: true, max: 10 } } }
+    });
+</script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cowalina Wine Mixer Results</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet"
+     href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+</head>
+<body class="p-4">
+
+<h1 class="mb-4">🍷 Cowalina Wine Mixer Dashboard</h1>
+<!--<h1 class="mb-4">🍷 Wine Tasting Dashboard</h1>-->
+
+<!-- Taster Dropdown -->
+<div class="dropdown mb-4">
+    <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+        View Taster
+    </button>
+    <ul class="dropdown-menu">
+        {% for t in tasters %}
+        <li><a class="dropdown-item" href="{{ url_for('taster_page', taster_slug=slugify(t)) }}">{{ t }}</a></li>
+        {% endfor %}
+    </ul>
+</div>
+
+<h2>🏆 Overall Wine Rankings</h2>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Rank</th><th>Wine</th><th>Year</th><th>Price</th><th>Avg Score</th><th>Value</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for _, row in scores.iterrows() %}
+        <tr>
+            <td>{{ row.Rank }}</td>
+            <td><a href="{{ url_for('wine_page', letter=row.Letter) }}">{{ row["Wine Display"] }} ({{ row.Letter }})</a></td>
+            <td>{{ row.Year }}</td>
+            <td>${{ "%.2f"|format(row.Price) }}</td>
+            <td>{{ "%.2f"|format(row.Score) }}</td>
+            <td>{{ "%.3f"|format(row["Value Score"]) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2 class="mt-5">🔥 Most Divisive Wines (Highest STD)</h2>
+<table class="table table-bordered">
+    <thead>
+        <tr><th>Wine</th><th>STD</th></tr>
+    </thead>
+    <tbody>
+        {% for _, row in most_divisive.iterrows() %}
+        <tr>
+            <td><a href="{{ url_for('wine_page', letter=row.Letter) }}">{{ row["Wine Display"] }} ({{ row.Letter }})</a></td>
+            <td>{{ "%.2f"|format(row.STD) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="{{ url_for('awards') }}" class="btn btn-warning mt-4">🎉 Fun Awards</a>
+
+<!--<a class="btn btn-warning mt-4" href="/manage_reveal">Manage</a>-->
+
+  <!-- Manage Button (cog) -->
+<a href="{{ url_for('manage_reveal') }}" class="btn btn-outline-secondary float-end" title="Manage Reveals">
+  <i class="bi bi-gear-fill"></i>
+</a>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

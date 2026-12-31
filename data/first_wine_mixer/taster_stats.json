@@ -1,0 +1,588 @@
+{
+  "Bew bew bew": {
+    "average": 6.718181818181819,
+    "std": 2.0984843014986705,
+    "distribution": {
+      "A": 6.9,
+      "B": 8.6,
+      "C": 8.3,
+      "D": 7.4,
+      "E": 3.4,
+      "F": 6.7,
+      "G": 8.4,
+      "H": 2.2,
+      "I": 8.2,
+      "J": 6.2,
+      "K": 7.6
+    },
+    "top_pick": {
+      "Letter": "B",
+      "Wine Name": "St Supery",
+      "Score": 8.6
+    },
+    "bottom_pick": {
+      "Letter": "H",
+      "Wine Name": "Kungfu Girl",
+      "Score": 2.2
+    },
+    "personality": [
+      "Unpredictable palate",
+      "Contrarian taster",
+      "Fruit Noticer"
+    ],
+    "tried_count": 11,
+    "skipped_count": 0,
+    "total_comment_chars": 237,
+    "total_comment_words": 44,
+    "num_comments": 6,
+    "contrarian_score": 0.6363636363636364,
+    "middle_of_the_road_score": 0.0,
+    "price_correlation": 0.3027776439146094,
+    "flavor_data": {
+      "sweet_count": 1
+    }
+  },
+  "CC": {
+    "average": 5.327272727272727,
+    "std": 2.423671144809423,
+    "distribution": {
+      "A": 6.3,
+      "B": 4.1,
+      "C": 7.6,
+      "D": 7.0,
+      "E": 5.0,
+      "F": 1.9,
+      "G": 9.2,
+      "H": 1.0,
+      "I": 4.2,
+      "J": 5.9,
+      "K": 6.4
+    },
+    "top_pick": {
+      "Letter": "G",
+      "Wine Name": "Oberon",
+      "Score": 9.2
+    },
+    "bottom_pick": {
+      "Letter": "H",
+      "Wine Name": "Kungfu Girl",
+      "Score": 1.0
+    },
+    "personality": [
+      "Harsh critic",
+      "Unpredictable palate",
+      "Price-blind taster",
+      "Contrarian taster"
+    ],
+    "tried_count": 11,
+    "skipped_count": 0,
+    "total_comment_chars": 794,
+    "total_comment_words": 148,
+    "num_comments": 11,
+    "contrarian_score": 0.7272727272727273,
+    "middle_of_the_road_score": 0.36363636363636365,
+    "price_correlation": 0.040782533622455514,
+    "flavor_data": {
+      "sweet_count": 1
+    }
+  },
+  "Chuck": {
+    "average": 5.790909090909091,
+    "std": 2.326136086068287,
+    "distribution": {
+      "A": 3.6,
+      "B": 6.2,
+      "C": 6.4,
+      "D": 7.0,
+      "E": 5.5,
+      "F": 2.0,
+      "G": 9.5,
+      "H": 2.3,
+      "I": 8.0,
+      "J": 6.0,
+      "K": 7.2
+    },
+    "top_pick": {
+      "Letter": "G",
+      "Wine Name": "Oberon",
+      "Score": 9.5
+    },
+    "bottom_pick": {
+      "Letter": "F",
+      "Wine Name": "Harebrained",
+      "Score": 2.0
+    },
+    "personality": [
+      "Unpredictable palate",
+      "Price-blind taster"
+    ],
+    "tried_count": 11,
+    "skipped_count": 0,
+    "total_comment_chars": 1009,
+    "total_comment_words": 183,
+    "num_comments": 11,
+    "contrarian_score": 0.45454545454545453,
+    "middle_of_the_road_score": 0.18181818181818182,
+    "price_correlation": -0.08127656747978287,
+    "flavor_data": {
+      "sweet_count": 0
+    }
+  },
+  "Cowie": {
+    "average": 5.7727272727272725,
+    "std": 2.928511877760071,
+    "distribution": {
+      "A": 7.5,
+      "B": 7.1,
+      "C": 4.9,
+      "D": 1.9,
+      "E": 2.9,
+      "F": 1.5,
+      "G": 9.2,
+      "H": 3.5,
+      "I": 8.0,
+      "J": 7.5,
+      "K": 9.5
+    },
+    "top_pick": {
+      "Letter": "K",
+      "Wine Name": "Amici",
+      "Score": 9.5
+    },
+    "bottom_pick": {
+      "Letter": "F",
+      "Wine Name": "Harebrained",
+      "Score": 1.5
+    },
+    "personality": [
+      "Unpredictable palate",
+      "Enthusiastic enthusiast",
+      "Contrarian taster"
+    ],
+    "tried_count": 11,
+    "skipped_count": 0,
+    "total_comment_chars": 282,
+    "total_comment_words": 54,
+    "num_comments": 11,
+    "contrarian_score": 0.7272727272727273,
+    "middle_of_the_road_score": 0.09090909090909091,
+    "price_correlation": 0.20002824694705099,
+    "flavor_data": {
+      "sweet_count": 1
+    }
+  },
+  "Erin": {
+    "average": 7.1,
+    "std": 0.9828529900244491,
+    "distribution": {
+      "A": 8.2,
+      "B": 6.9,
+      "C": 7.7,
+      "D": 6.0,
+      "E": 7.8,
+      "F": 5.9,
+      "G": 6.2,
+      "H": 6.4,
+      "I": 7.7,
+      "J": 6.5,
+      "K": 8.8
+    },
+    "top_pick": {
+      "Letter": "K",
+      "Wine Name": "Amici",
+      "Score": 8.8
+    },
+    "bottom_pick": {
+      "Letter": "F",
+      "Wine Name": "Harebrained",
+      "Score": 5.9
+    },
+    "personality": [
+      "Generous scorer",
+      "Price-blind taster",
+      "Contrarian taster"
+    ],
+    "tried_count": 11,
+    "skipped_count": 0,
+    "total_comment_chars": 204,
+    "total_comment_words": 41,
+    "num_comments": 11,
+    "contrarian_score": 0.6363636363636364,
+    "middle_of_the_road_score": 0.18181818181818182,
+    "price_correlation": -0.006514229893292842,
+    "flavor_data": {
+      "sweet_count": 0
+    }
+  },
+  "Huntah": {
+    "average": 5.527272727272727,
+    "std": 2.805384433225118,
+    "distribution": {
+      "A": 6.0,
+      "B": 7.2,
+      "C": 6.5,
+      "D": 2.9,
+      "E": 1.0,
+      "F": 5.9,
+      "G": 9.0,
+      "H": 1.0,
+      "I": 7.6,
+      "J": 5.0,
+      "K": 8.7
+    },
+    "top_pick": {
+      "Letter": "G",
+      "Wine Name": "Oberon",
+      "Score": 9.0
+    },
+    "bottom_pick": {
+      "Letter": "H",
+      "Wine Name": "Kungfu Girl",
+      "Score": 1.0
+    },
+    "personality": [
+      "Harsh critic",
+      "Unpredictable palate"
+    ],
+    "tried_count": 11,
+    "skipped_count": 0,
+    "total_comment_chars": 672,
+    "total_comment_words": 106,
+    "num_comments": 11,
+    "contrarian_score": 0.45454545454545453,
+    "middle_of_the_road_score": 0.2727272727272727,
+    "price_correlation": 0.1877165825775375,
+    "flavor_data": {
+      "sweet_count": 0
+    }
+  },
+  "J loosey": {
+    "average": 6.0,
+    "std": 1.6158932858054431,
+    "distribution": {
+      "A": 4.8,
+      "B": 6.6,
+      "C": 5.8,
+      "D": 7.2,
+      "E": 5.6,
+      "F": 2.3,
+      "G": 5.8,
+      "H": 6.7,
+      "I": 8.2,
+      "J": 7.0
+    },
+    "top_pick": {
+      "Letter": "I",
+      "Wine Name": "Saracosa",
+      "Score": 8.2
+    },
+    "bottom_pick": {
+      "Letter": "F",
+      "Wine Name": "Harebrained",
+      "Score": 2.3
+    },
+    "personality": [
+      "Price-blind taster",
+      "Contrarian taster"
+    ],
+    "tried_count": 10,
+    "skipped_count": 1,
+    "total_comment_chars": 0,
+    "total_comment_words": 0,
+    "num_comments": 0,
+    "contrarian_score": 0.6,
+    "middle_of_the_road_score": 0.4,
+    "price_correlation": 0.016140093181428426,
+    "flavor_data": {
+      "sweet_count": 0
+    }
+  },
+  "JCole2Vino": {
+    "average": 5.618181818181819,
+    "std": 2.1315807194747194,
+    "distribution": {
+      "A": 2.4,
+      "B": 8.2,
+      "C": 3.2,
+      "D": 4.9,
+      "E": 3.7,
+      "F": 4.9,
+      "G": 7.6,
+      "H": 4.5,
+      "I": 6.2,
+      "J": 8.2,
+      "K": 8.0
+    },
+    "top_pick": {
+      "Letter": "B",
+      "Wine Name": "St Supery",
+      "Score": 8.2
+    },
+    "bottom_pick": {
+      "Letter": "A",
+      "Wine Name": "Amici",
+      "Score": 2.4
+    },
+    "personality": [
+      "Harsh critic",
+      "Unpredictable palate"
+    ],
+    "tried_count": 11,
+    "skipped_count": 0,
+    "total_comment_chars": 485,
+    "total_comment_words": 88,
+    "num_comments": 11,
+    "contrarian_score": 0.45454545454545453,
+    "middle_of_the_road_score": 0.2727272727272727,
+    "price_correlation": 0.3799436003062441,
+    "flavor_data": {
+      "sweet_count": 0
+    }
+  },
+  "Kyle Rodich": {
+    "average": 7.445454545454546,
+    "std": 1.691368461550372,
+    "distribution": {
+      "A": 8.1,
+      "B": 8.3,
+      "C": 7.4,
+      "D": 8.5,
+      "E": 5.5,
+      "F": 3.7,
+      "G": 8.9,
+      "H": 6.0,
+      "I": 7.8,
+      "J": 8.5,
+      "K": 9.2
+    },
+    "top_pick": {
+      "Letter": "K",
+      "Wine Name": "Amici",
+      "Score": 9.2
+    },
+    "bottom_pick": {
+      "Letter": "F",
+      "Wine Name": "Harebrained",
+      "Score": 3.7
+    },
+    "personality": [
+      "Generous scorer",
+      "Luxury biased",
+      "Contrarian taster"
+    ],
+    "tried_count": 11,
+    "skipped_count": 0,
+    "total_comment_chars": 300,
+    "total_comment_words": 55,
+    "num_comments": 11,
+    "contrarian_score": 0.5454545454545454,
+    "middle_of_the_road_score": 0.18181818181818182,
+    "price_correlation": 0.427494386805127,
+    "flavor_data": {
+      "sweet_count": 0
+    }
+  },
+  "Laura": {
+    "average": 6.672727272727273,
+    "std": 1.1662683302661607,
+    "distribution": {
+      "A": 7.4,
+      "B": 4.6,
+      "C": 6.7,
+      "D": 7.3,
+      "E": 7.0,
+      "F": 6.4,
+      "G": 6.3,
+      "H": 4.9,
+      "I": 6.4,
+      "J": 7.9,
+      "K": 8.5
+    },
+    "top_pick": {
+      "Letter": "K",
+      "Wine Name": "Amici",
+      "Score": 8.5
+    },
+    "bottom_pick": {
+      "Letter": "B",
+      "Wine Name": "St Supery",
+      "Score": 4.6
+    },
+    "personality": [
+      "Contrarian taster"
+    ],
+    "tried_count": 11,
+    "skipped_count": 0,
+    "total_comment_chars": 339,
+    "total_comment_words": 67,
+    "num_comments": 11,
+    "contrarian_score": 0.5454545454545454,
+    "middle_of_the_road_score": 0.18181818181818182,
+    "price_correlation": 0.19162642339935326,
+    "flavor_data": {
+      "sweet_count": 1
+    }
+  },
+  "Mahaila": {
+    "average": 7.0181818181818185,
+    "std": 1.3869521850577127,
+    "distribution": {
+      "A": 8.5,
+      "B": 6.5,
+      "C": 7.5,
+      "D": 6.5,
+      "E": 6.5,
+      "F": 3.5,
+      "G": 8.5,
+      "H": 7.6,
+      "I": 6.8,
+      "J": 7.3,
+      "K": 8.0
+    },
+    "top_pick": {
+      "Letter": "A",
+      "Wine Name": "Amici",
+      "Score": 8.5
+    },
+    "bottom_pick": {
+      "Letter": "F",
+      "Wine Name": "Harebrained",
+      "Score": 3.5
+    },
+    "personality": [
+      "Generous scorer",
+      "Price-blind taster"
+    ],
+    "tried_count": 11,
+    "skipped_count": 0,
+    "total_comment_chars": 164,
+    "total_comment_words": 31,
+    "num_comments": 6,
+    "contrarian_score": 0.36363636363636365,
+    "middle_of_the_road_score": 0.0,
+    "price_correlation": 0.004502362848556136,
+    "flavor_data": {
+      "sweet_count": 0
+    }
+  },
+  "Sav": {
+    "average": 6.45,
+    "std": 1.5650701084757974,
+    "distribution": {
+      "A": 6.2,
+      "B": 6.7,
+      "C": 7.0,
+      "D": 8.2,
+      "E": 3.6,
+      "F": 4.3,
+      "G": 8.8,
+      "I": 6.2,
+      "J": 6.9,
+      "K": 6.6
+    },
+    "top_pick": {
+      "Letter": "G",
+      "Wine Name": "Oberon",
+      "Score": 8.8
+    },
+    "bottom_pick": {
+      "Letter": "E",
+      "Wine Name": "The Pass",
+      "Score": 3.6
+    },
+    "personality": [],
+    "tried_count": 10,
+    "skipped_count": 1,
+    "total_comment_chars": 491,
+    "total_comment_words": 89,
+    "num_comments": 10,
+    "contrarian_score": 0.2,
+    "middle_of_the_road_score": 0.1,
+    "price_correlation": 0.23496985680563529,
+    "flavor_data": {
+      "sweet_count": 1
+    }
+  },
+  "Stucker": {
+    "average": 5.809090909090909,
+    "std": 2.537106440595091,
+    "distribution": {
+      "A": 5.0,
+      "B": 8.7,
+      "C": 4.6,
+      "D": 6.4,
+      "E": 1.7,
+      "F": 5.0,
+      "G": 6.9,
+      "H": 1.5,
+      "I": 7.5,
+      "J": 9.0,
+      "K": 7.6
+    },
+    "top_pick": {
+      "Letter": "J",
+      "Wine Name": "Krutz",
+      "Score": 9.0
+    },
+    "bottom_pick": {
+      "Letter": "H",
+      "Wine Name": "Kungfu Girl",
+      "Score": 1.5
+    },
+    "personality": [
+      "Unpredictable palate",
+      "Luxury biased",
+      "Contrarian taster"
+    ],
+    "tried_count": 11,
+    "skipped_count": 0,
+    "total_comment_chars": 393,
+    "total_comment_words": 74,
+    "num_comments": 11,
+    "contrarian_score": 0.6363636363636364,
+    "middle_of_the_road_score": 0.2727272727272727,
+    "price_correlation": 0.5954262230540943,
+    "flavor_data": {
+      "sweet_count": 0
+    }
+  },
+  "Tom Tom": {
+    "average": 6.281818181818181,
+    "std": 1.5967580792456832,
+    "distribution": {
+      "A": 7.2,
+      "B": 6.1,
+      "C": 6.1,
+      "D": 6.7,
+      "E": 5.0,
+      "F": 5.1,
+      "G": 7.9,
+      "H": 10.0,
+      "I": 5.0,
+      "J": 5.0,
+      "K": 5.0
+    },
+    "top_pick": {
+      "Letter": "H",
+      "Wine Name": "Kungfu Girl",
+      "Score": 10.0
+    },
+    "bottom_pick": {
+      "Letter": "E",
+      "Wine Name": "The Pass",
+      "Score": 5.0
+    },
+    "personality": [],
+    "tried_count": 11,
+    "skipped_count": 0,
+    "total_comment_chars": 851,
+    "total_comment_words": 147,
+    "num_comments": 11,
+    "contrarian_score": 0.36363636363636365,
+    "middle_of_the_road_score": 0.45454545454545453,
+    "price_correlation": -0.1459705996073716,
+    "flavor_data": {
+      "sweet_count": 0
+    }
+  }
+}

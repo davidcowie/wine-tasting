@@ -1,0 +1,104 @@
+{
+  "global_avg": 6.252631578947368,
+  "wine_avg": [
+    {
+      "Letter": "A",
+      "Wine Name": "Amici",
+      "Year": 2022,
+      "Price": 49.99,
+      "Score": 6.292857142857143,
+      "Rank": 7.0,
+      "Value Score": 0.12588231932100705
+    },
+    {
+      "Letter": "B",
+      "Wine Name": "St Supery",
+      "Year": 2019,
+      "Price": 60.0,
+      "Score": 6.8428571428571425,
+      "Rank": 5.0,
+      "Value Score": 0.11404761904761904
+    },
+    {
+      "Letter": "C",
+      "Wine Name": "Three Legged Red",
+      "Year": 2022,
+      "Price": 20.0,
+      "Score": 6.4071428571428575,
+      "Rank": 6.0,
+      "Value Score": 0.3203571428571429
+    },
+    {
+      "Letter": "D",
+      "Wine Name": "Alta Nova",
+      "Year": 2023,
+      "Price": 50.0,
+      "Score": 6.278571428571429,
+      "Rank": 8.0,
+      "Value Score": 0.12557142857142858
+    },
+    {
+      "Letter": "E",
+      "Wine Name": "The Pass",
+      "Year": 2024,
+      "Price": 17.0,
+      "Score": 4.585714285714286,
+      "Rank": 9.0,
+      "Value Score": 0.2697478991596639
+    },
+    {
+      "Letter": "F",
+      "Wine Name": "Harebrained",
+      "Year": 2023,
+      "Price": 35.0,
+      "Score": 4.2214285714285715,
+      "Rank": 11.0,
+      "Value Score": 0.12061224489795919
+    },
+    {
+      "Letter": "G",
+      "Wine Name": "Oberon",
+      "Year": 2022,
+      "Price": 22.0,
+      "Score": 8.014285714285714,
+      "Rank": 1.0,
+      "Value Score": 0.36428571428571427
+    },
+    {
+      "Letter": "H",
+      "Wine Name": "Kungfu Girl",
+      "Year": 2024,
+      "Price": 25.0,
+      "Score": 4.430769230769231,
+      "Rank": 10.0,
+      "Value Score": 0.17723076923076925
+    },
+    {
+      "Letter": "I",
+      "Wine Name": "Saracosa",
+      "Year": 2022,
+      "Price": 20.0,
+      "Score": 6.985714285714286,
+      "Rank": 3.0,
+      "Value Score": 0.3492857142857143
+    },
+    {
+      "Letter": "J",
+      "Wine Name": "Krutz",
+      "Year": 2023,
+      "Price": 51.0,
+      "Score": 6.921428571428572,
+      "Rank": 4.0,
+      "Value Score": 0.13571428571428573
+    },
+    {
+      "Letter": "K",
+      "Wine Name": "Amici",
+      "Year": 2022,
+      "Price": 49.99,
+      "Score": 7.776923076923077,
+      "Rank": 2.0,
+      "Value Score": 0.15556957545355224
+    }
+  ]
+}

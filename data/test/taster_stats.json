@@ -1,0 +1,48 @@
+{
+  "Carly": {
+    "average": 6.25,
+    "std": 3.304037933599835,
+    "distribution": {
+      "A": 8.0,
+      "B": 10.0,
+      "C": 4.0,
+      "D": 3.0
+    },
+    "top_pick": {
+      "Letter": "B",
+      "Wine Name": "Sample2",
+      "Score": 10.0
+    },
+    "bottom_pick": {
+      "Letter": "D",
+      "Wine Name": "Sample4",
+      "Score": 3.0
+    },
+    "personality": [
+      "Unpredictable palate"
+    ]
+  },
+  "Cowie": {
+    "average": 5.25,
+    "std": 3.095695936834452,
+    "distribution": {
+      "A": 8.0,
+      "B": 7.0,
+      "C": 5.0,
+      "D": 1.0
+    },
+    "top_pick": {
+      "Letter": "A",
+      "Wine Name": "Sample1",
+      "Score": 8.0
+    },
+    "bottom_pick": {
+      "Letter": "D",
+      "Wine Name": "Sample4",
+      "Score": 1.0
+    },
+    "personality": [
+      "Unpredictable palate"
+    ]
+  }
+}
