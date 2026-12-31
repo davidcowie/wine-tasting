@@ -9,6 +9,7 @@ import json
 import csv
 import threading
 from functools import wraps
+from datetime import date, time as clock_time
 
 from analysis.generate_analysis import run_analysis
 from event_config import get_event_name
@@ -21,6 +22,7 @@ from flask import session
 
 app = Flask(__name__)
 
+APP_NAME = "Cowalina Wine Mixer"
 app.secret_key = "some_secret_key_for_sessions"  # required for session
 
 BASE_DIR = os.path.dirname(__file__)
@@ -74,6 +76,21 @@ def save_settings(settings):
         json.dump(settings, f, indent=2)
 
 
+def load_tasting_details():
+    """Load optional tasting metadata from the selected event folder."""
+    path = os.path.join(DATA_DIR, "tasting_details.json")
+    if not os.path.exists(path):
+        return {"date": "", "time": "", "description": ""}
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_tasting_details(details):
+    os.makedirs(DATA_DIR, exist_ok=True)
+    with open(os.path.join(DATA_DIR, "tasting_details.json"), "w", encoding="utf-8") as f:
+        json.dump(details, f, indent=2, ensure_ascii=False)
+
+
 def set_wine_display_field(df):
     # Handle the name revealing
     revealed = load_revealed()
@@ -112,6 +129,51 @@ def event_state():
     settings = load_settings()
     # Existing events with responses remain published.
     return settings.get("event_state", "published" if has_responses() else "setup")
+
+
+def awards_revealed():
+    """Awards have their own host-controlled reveal, independent of wine names."""
+    return bool(load_settings().get("awards_revealed", False))
+
+
+def all_wine_names_revealed():
+    """Check every configured wine, including letters missing from revealed.json."""
+    if not os.path.exists(WINES_FILE) or not os.path.exists(REVEALED_FILE):
+        return False
+    letters = load_wines()["Letter"].dropna().unique()
+    revealed = load_revealed()
+    return bool(len(letters)) and all(revealed.get(letter, False) for letter in letters)
+
+
+def results_navigation(stage):
+    """Build navigation only for published results pages."""
+    if stage not in {"published", "completed"} or request.endpoint not in {
+        "index", "wine_page", "taster_page", "awards"
+    }:
+        return None
+    revealed = load_revealed()
+    wines = load_wines().sort_values("Letter") if os.path.exists(WINES_FILE) else pd.DataFrame()
+    wine_links = []
+    if not wines.empty:
+        for _, wine in wines.iterrows():
+            letter = str(wine["Letter"]).upper()
+            label = f'{letter} · {wine["Wine Name"]}' if revealed.get(letter) else letter
+            wine_links.append({"letter": letter, "label": label})
+    taster_links = []
+    if os.path.exists(RESPONSES_FILE):
+        responses = pd.read_csv(RESPONSES_FILE)
+        for name in sorted(responses["name"].dropna().astype(str).unique(), key=str.casefold):
+            taster_links.append({"name": name, "slug": slugify(name)})
+    return {"wines": wine_links, "tasters": taster_links}
+
+
+# Make the event stage, title and results navigation available to the shared layout.
+@app.context_processor
+def site_navigation():
+    stage = event_state()
+    return {"site_stage": stage, "site_app_name": APP_NAME, "site_tasting_name": tasting_name(),
+            "results_nav": results_navigation(stage), "awards_revealed": awards_revealed(),
+            "wine_names_revealed": stage in {"published", "completed"} and all_wine_names_revealed()}
 
 
 @app.before_request
@@ -215,6 +277,11 @@ def taster_page(taster_slug):
 
     # Handle the name revealing
     set_wine_display_field(df)
+    wine_labels = {
+        row["Letter"]: f'{row["Wine Display"]} - {row["Letter"]}'
+        if row["Wine Display"] != row["Letter"] else row["Letter"]
+        for _, row in df.iterrows()
+    }
 
     # taster stats
     tstats = stats[taster_name]
@@ -239,6 +306,7 @@ def taster_page(taster_slug):
         "taster.html",
         taster_name=taster_name,
         table=df,
+        wine_labels=wine_labels,
         stats=tstats,
         global_avg=overall["global_avg"],
         has_image=has_image,
@@ -307,7 +375,8 @@ def manage_reveal():
     revealed = load_revealed()
     letters = [{"letter": k, "revealed": v} for k, v in revealed.items()]
     return render_template("manage_reveal.html", letters=letters, state=state,
-                           response_count=response_count(), has_wines=os.path.exists(WINES_FILE))
+                           response_count=response_count(), has_wines=os.path.exists(WINES_FILE),
+                           awards_revealed=awards_revealed())
 
 
 def response_count():
@@ -347,8 +416,17 @@ def change_event_state(action):
             flash("Publication failed. Submissions remain open.")
             return redirect(url_for("manage_reveal"))
         settings["event_state"] = "published"
+        settings["awards_revealed"] = False
         save_settings(settings)
         flash("Results published. Wine names can now be revealed.")
+    elif action == "reveal-awards" and state in {"published", "completed"} and not awards_revealed():
+        settings["awards_revealed"] = True
+        save_settings(settings)
+        flash("Tasting awards are now revealed.")
+    elif action == "hide-awards" and state in {"published", "completed"} and awards_revealed():
+        settings["awards_revealed"] = False
+        save_settings(settings)
+        flash("Tasting awards are hidden again.")
     elif action == "complete" and state == "published":
         settings["event_state"] = "completed"
         save_settings(settings)
@@ -383,6 +461,7 @@ def host_wines():
     if not session.get("logged_in"):
         return redirect(url_for("manage_reveal"))
     locked = event_state() != "setup" or has_responses()
+    details = load_tasting_details()
     fields = ["Letter", "Wine Name", "Grape", "Year", "Price", "ABV"]
     rows = []
     extra_fields = []
@@ -392,6 +471,24 @@ def host_wines():
             extra_fields = [key for key in (reader.fieldnames or []) if key not in fields]
             rows = list(reader)
     error = None
+    details_error = None
+    if request.method == "POST" and request.form.get("section") == "details":
+        details = {key: request.form.get(key, "").strip() for key in ("date", "time", "description")}
+        try:
+            if details["date"]:
+                date.fromisoformat(details["date"])
+            if details["time"]:
+                if not re.fullmatch(r"\d{2}:\d{2}", details["time"]):
+                    raise ValueError
+                clock_time.fromisoformat(details["time"])
+        except ValueError:
+            details_error = "Enter a valid date and time."
+        else:
+            save_tasting_details(details)
+            flash("Tasting details saved.")
+            return redirect(url_for("host_wines"))
+        return render_template("host_wines.html", rows=rows, locked=locked, error=error,
+                               details=details, details_error=details_error)
     if request.method == "POST" and not locked:
         letters = request.form.getlist("letter")
         names = request.form.getlist("wine_name")
@@ -438,7 +535,7 @@ def host_wines():
             return redirect(url_for("host_wines"))
     elif request.method == "POST":
         flash("Wine setup is locked after the first submission.")
-    return render_template("host_wines.html", rows=rows, locked=locked, error=error)
+    return render_template("host_wines.html", rows=rows, locked=locked, error=error, details=details)
 
 
 @app.route("/reveal/<letter>", methods=["POST"])
@@ -537,8 +634,17 @@ def build_awards(stats):
 
 @app.route("/awards/")
 def awards():
+    if not awards_revealed():
+        return redirect(url_for("index"))
     stats = load_json(TASTER_STATS_OUT)
     return render_template("awards.html", awards=build_awards(stats))
+
+
+@app.route("/awards/status")
+def awards_status():
+    published = event_state() in {"published", "completed"}
+    return jsonify(revealed=published and awards_revealed(),
+                   wine_names_revealed=published and all_wine_names_revealed())
 
 
 def finite_number(value):
@@ -549,8 +655,14 @@ def finite_number(value):
         return None
 
 
-def event_title():
-    return load_settings().get("event_name") or DATA_SUBFOLDER.replace("_", " ").replace("-", " ").title()
+def tasting_name():
+    """Display name for this tasting, retaining the existing event_name setting."""
+    name = load_settings().get("event_name")
+    if name:
+        return name
+    if re.fullmatch(r"\d{4}-\d+", DATA_SUBFOLDER):
+        return DATA_SUBFOLDER
+    return DATA_SUBFOLDER.replace("_", " ").replace("-", " ").title()
 
 
 def published_card_data(taster_slug=None):
@@ -571,10 +683,10 @@ def published_card_data(taster_slug=None):
             rows.append({"label": f"{row['Letter']} · {label}" if label != row["Letter"] else label,
                          "primary": f"#{int(rank)}" if rank is not None else "—",
                          "secondary": number(averages[row["Letter"]])})
-        awards = build_awards(stats)
+        awards = build_awards(stats) if awards_revealed() else []
         highlights = [(label, name) for label, name in awards
                       if label in {"Most Generous Taster", "Most Consistent Palate", "Sweet Tooth"}]
-        return {"title": event_title(), "subtitle": "Published event summary",
+        return {"app_name": APP_NAME, "title": tasting_name(), "subtitle": "Tasting summary",
                 "metrics": [("Wines", str(len(scores))), ("Tasters", str(len(responses))),
                             ("Group average", number(finite_number(overall["global_avg"])))],
                 "rows": rows, "awards": highlights}
@@ -595,7 +707,7 @@ def published_card_data(taster_slug=None):
     def pick_label(key):
         pick = personal.get(key)
         return labels.get(pick["Letter"], pick["Letter"]) if pick else "—"
-    return {"title": name, "subtitle": f"{event_title()} · Personal tasting card",
+    return {"app_name": APP_NAME, "title": name, "subtitle": f"{tasting_name()} · Personal tasting card",
             "metrics": [("Your average", number(finite_number(personal.get("average")))),
                         ("Group average", number(finite_number(overall["global_avg"]))),
                         ("Wines rated", str(personal.get("tried_count", 0)))],
@@ -606,6 +718,8 @@ def published_card_data(taster_slug=None):
 
 @app.route("/exports/event.png")
 def event_keepsake():
+    if not all_wine_names_revealed() or not awards_revealed():
+        abort(403, description="The tasting summary is available after all wine names and awards are revealed.")
     data = published_card_data()
     return send_file(BytesIO(render_card(data)), mimetype="image/png", as_attachment=True,
                      download_name=f"{slugify(DATA_SUBFOLDER)}-summary.png")
@@ -613,6 +727,8 @@ def event_keepsake():
 
 @app.route("/exports/taster/<taster_slug>.png")
 def taster_keepsake(taster_slug):
+    if not all_wine_names_revealed():
+        abort(403, description="Tasting cards are available after all wine names are revealed.")
     data = published_card_data(taster_slug)
     return send_file(BytesIO(render_card(data, personal=True)), mimetype="image/png", as_attachment=True,
                      download_name=f"{slugify(DATA_SUBFOLDER)}-{taster_slug}-card.png")

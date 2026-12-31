@@ -1,0 +1,31 @@
+<nav class="results-nav" aria-label="Explore tasting results">
+    <div class="eyebrow">Explore results</div>
+    <a class="results-link {% if request.endpoint == 'index' %}selected{% endif %}"
+       href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Overview</a>
+    <details open>
+        <summary>Wines <span>{{ results_nav.wines|length }}</span></summary>
+        <div class="results-links">
+        {% for wine in results_nav.wines %}
+            {% set active = request.endpoint == 'wine_page' and request.view_args.get('letter', '')|upper == wine.letter %}
+            <a class="results-link {% if active %}selected{% endif %}" href="{{ url_for('wine_page', letter=wine.letter) }}"
+               {% if active %}aria-current="page"{% endif %}>{{ wine.label }}</a>
+        {% endfor %}
+        </div>
+    </details>
+    <details open>
+        <summary>Tasters <span>{{ results_nav.tasters|length }}</span></summary>
+        <div class="results-links">
+        {% for taster in results_nav.tasters %}
+            {% set active = request.endpoint == 'taster_page' and request.view_args.get('taster_slug') == taster.slug %}
+            <a class="results-link {% if active %}selected{% endif %}" href="{{ url_for('taster_page', taster_slug=taster.slug) }}"
+               {% if active %}aria-current="page"{% endif %}>{{ taster.name }}</a>
+        {% endfor %}
+        </div>
+    </details>
+    {% if awards_revealed %}
+    <a class="results-link {% if request.endpoint == 'awards' %}selected{% endif %}"
+       href="{{ url_for('awards') }}" {% if request.endpoint == 'awards' %}aria-current="page"{% endif %}>Tasting awards</a>
+    {% else %}
+    <span class="results-link muted" aria-disabled="true">Tasting awards · Locked</span>
+    {% endif %}
+</nav>

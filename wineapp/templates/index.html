@@ -1,80 +1,83 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Cowalina Wine Mixer Results</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <link rel="stylesheet"
-     href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-
-</head>
-<body class="p-4">
-
-<h1 class="mb-4">🍷 Cowalina Wine Mixer Dashboard</h1>
-<!--<h1 class="mb-4">🍷 Wine Tasting Dashboard</h1>-->
-
-<a class="btn btn-outline-primary mb-3" href="{{ url_for('event_keepsake') }}">Download event summary · PNG</a>
-
-<!-- Taster Dropdown -->
-<div class="dropdown mb-4">
-    <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-        View Taster
-    </button>
-    <ul class="dropdown-menu">
-        {% for t in tasters %}
-        <li><a class="dropdown-item" href="{{ url_for('taster_page', taster_slug=slugify(t)) }}">{{ t }}</a></li>
-        {% endfor %}
-    </ul>
+{% extends "base.html" %}
+{% block title %}Tasting results{% endblock %}
+{% block content %}
+<section class="hero-panel hero-with-art">
+    <svg class="cheers-art" viewBox="0 0 250 200" fill="none" aria-hidden="true">
+        <g stroke="#e8c994" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <g transform="rotate(18 88 104)">
+                <path d="M61 43h50l-5 38c-2 16-9 25-20 27-11-2-18-11-20-27l-5-38Z" fill="#77364e"/>
+                <path d="M65 76h42M86 108v43m-19 2h38"/>
+            </g>
+            <g transform="rotate(-18 164 104)">
+                <path d="M139 43h50l-5 38c-2 16-9 25-20 27-11-2-18-11-20-27l-5-38Z" fill="#77364e"/>
+                <path d="M143 76h42M164 108v43m-19 2h38"/>
+            </g>
+            <path d="M124 12v16m-8-8h16M35 31v12m-6-6h12m172 75v12m-6-6h12"/>
+        </g>
+        <circle cx="202" cy="31" r="3" fill="#e8c994"/>
+        <circle cx="38" cy="119" r="3" fill="#e8c994"/>
+    </svg>
+    <div class="eyebrow">Tasting results · {{ site_tasting_name }}</div>
+    <h1>{{ site_app_name }}</h1>
+    <p>Explore the wines, compare scores and revisit the highlights from the tasting.</p>
+    <div class="hero-actions">
+        {% if wine_names_revealed and awards_revealed %}
+        <a class="btn btn-primary" href="{{ url_for('event_keepsake') }}">Download tasting summary</a>
+        {% else %}
+        <button class="btn btn-primary" type="button" disabled>Download tasting summary · Locked</button>
+        <span class="muted">Available after all wine names and awards are revealed.</span>
+        {% endif %}
+    </div>
+</section>
+<div class="metric-grid">
+    <div class="metric"><span class="metric-label">Wines</span><span class="metric-value">{{ scores|length }}</span></div>
+    <div class="metric"><span class="metric-label">Tasters</span><span class="metric-value">{{ tasters|length }}</span></div>
+    <div class="metric"><span class="metric-label">Top average</span><span class="metric-value">{% if not scores.empty %}{{ "%.2f"|format(scores.iloc[0].Score) }}{% else %}—{% endif %}</span></div>
 </div>
-
-<h2>🏆 Overall Wine Rankings</h2>
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Rank</th><th>Wine</th><th>Year</th><th>Price</th><th>Avg Score</th><th>Value</th>
-        </tr>
-    </thead>
-    <tbody>
+<div class="section-heading"><div class="eyebrow">The standings</div><h2>Wine rankings</h2></div>
+<section class="surface table-wrap">
+    <table class="table">
+        <thead><tr><th>Rank</th><th>Wine</th><th>Year</th><th>Price</th><th>Average</th>
+            <th>Value <button type="button" class="help-tip" aria-label="Explain value score"
+                data-bs-toggle="tooltip" title="Value is the average score divided by the bottle price. Higher values mean more score per dollar.">?</button></th>
+        </tr></thead>
+        <tbody>
         {% for _, row in scores.iterrows() %}
         <tr>
-            <td>{{ row.Rank }}</td>
-            <td><a href="{{ url_for('wine_page', letter=row.Letter) }}">{{ row["Wine Display"] }} ({{ row.Letter }})</a></td>
-            <td>{{ row.Year }}</td>
-            <td>${{ "%.2f"|format(row.Price) }}</td>
-            <td>{{ "%.2f"|format(row.Score) }}</td>
-            <td>{{ "%.3f"|format(row["Value Score"]) }}</td>
+            <td><span class="rank-badge">{{ row.Rank|int if row.Rank == row.Rank else "—" }}</span></td>
+            <td><a href="{{ url_for('wine_page', letter=row.Letter) }}">{{ row["Wine Display"] }}</a> {% if row["Wine Display"] != row.Letter %}<span class="muted">· {{ row.Letter }}</span>{% endif %}</td>
+            <td>{{ row.Year }}</td><td>${{ "%.2f"|format(row.Price) }}</td>
+            <td><strong>{{ "%.2f"|format(row.Score) }}</strong></td><td>{{ "%.3f"|format(row["Value Score"]) }}</td>
         </tr>
         {% endfor %}
-    </tbody>
-</table>
-
-<h2 class="mt-5">🔥 Most Divisive Wines (Highest STD)</h2>
-<table class="table table-bordered">
-    <thead>
-        <tr><th>Wine</th><th>STD</th></tr>
-    </thead>
-    <tbody>
-        {% for _, row in most_divisive.iterrows() %}
-        <tr>
-            <td><a href="{{ url_for('wine_page', letter=row.Letter) }}">{{ row["Wine Display"] }} ({{ row.Letter }})</a></td>
-            <td>{{ "%.2f"|format(row.STD) }}</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-
-<a href="{{ url_for('awards') }}" class="btn btn-warning mt-4">🎉 Fun Awards</a>
-
-<!--<a class="btn btn-warning mt-4" href="/manage_reveal">Manage</a>-->
-
-  <!-- Manage Button (cog) -->
-<a href="{{ url_for('manage_reveal') }}" class="btn btn-outline-secondary float-end" title="Manage Reveals">
-  <i class="bi bi-gear-fill"></i>
-</a>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
-</body>
-</html>
+        </tbody>
+    </table>
+</section>
+<div class="content-grid">
+    <section>
+        <div class="section-heading"><div class="eyebrow">Score variation</div><h2>Most divisive wines</h2></div>
+        <div class="surface table-wrap">
+            <table class="table">
+                <thead><tr><th>Wine</th><th>Standard deviation</th></tr></thead>
+                <tbody>
+                {% for _, row in most_divisive.iterrows() %}
+                <tr><td><a href="{{ url_for('wine_page', letter=row.Letter) }}">{{ row["Wine Display"] }}</a> {% if row["Wine Display"] != row.Letter %}<span class="muted">· {{ row.Letter }}</span>{% endif %}</td><td>{{ "%.2f"|format(row.STD) }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section>
+        <div class="section-heading"><div class="eyebrow">Tasting highlights</div><h2>Celebrations</h2></div>
+        <div class="surface">
+            {% if awards_revealed %}
+            <p class="muted">Explore the playful awards from this event.</p>
+            <a class="btn btn-outline-primary" href="{{ url_for('awards') }}">View tasting awards</a>
+            {% else %}
+            <p class="muted">The host will reveal the tasting awards when it’s time.</p>
+            <button class="btn btn-outline-primary" type="button" disabled>View tasting awards · Locked</button>
+            {% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}
