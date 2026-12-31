@@ -1,0 +1,21 @@
+Taster,Letter,Score,Comment,Wine Name,Year,Price,WineAvg
+cowie,A,3.4,,Sample1,2015,20,5.85
+cowie,B,8.1,,Sample2,2015,20,6.15
+cowie,C,4.3,,Sample3,2015,20,7.7
+cowie,D,5.8,,Sample4,2015,20,6.62
+Carly,A,6.3,,Sample1,2015,20,5.85
+Carly,B,3.7,,Sample2,2015,20,6.15
+Carly,C,9.3,,Sample3,2015,20,7.7
+Carly,D,3.4,,Sample4,2015,20,6.62
+tom,A,,,Sample1,2015,20,5.85
+tom,B,,,Sample2,2015,20,6.15
+tom,C,8.6,,Sample3,2015,20,7.7
+tom,D,7.8,,Sample4,2015,20,6.62
+Josh,A,6.2,,Sample1,2015,20,5.85
+Josh,B,8.4,,Sample2,2015,20,6.15
+Josh,C,8.7,,Sample3,2015,20,7.7
+Josh,D,8.5,Fruity,Sample4,2015,20,6.62
+Joshua,A,7.5,Tastey,Sample1,2015,20,5.85
+Joshua,B,4.4,Bitter,Sample2,2015,20,6.15
+Joshua,C,7.6,Fruity,Sample3,2015,20,7.7
+Joshua,D,7.6,"Red, and green. And extra fun loving. Ahditb ither words, here,",Sample4,2015,20,6.62

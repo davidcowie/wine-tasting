@@ -1,0 +1,41 @@
+{
+  "global_avg": 6.644444444444444,
+  "wine_avg": [
+    {
+      "Letter": "A",
+      "Wine Name": "Sample1",
+      "Year": 2015,
+      "Price": 20,
+      "Score": 5.85,
+      "Rank": 4.0,
+      "Value Score": 0.2925
+    },
+    {
+      "Letter": "B",
+      "Wine Name": "Sample2",
+      "Year": 2015,
+      "Price": 20,
+      "Score": 6.15,
+      "Rank": 3.0,
+      "Value Score": 0.3075
+    },
+    {
+      "Letter": "C",
+      "Wine Name": "Sample3",
+      "Year": 2015,
+      "Price": 20,
+      "Score": 7.7,
+      "Rank": 1.0,
+      "Value Score": 0.385
+    },
+    {
+      "Letter": "D",
+      "Wine Name": "Sample4",
+      "Year": 2015,
+      "Price": 20,
+      "Score": 6.62,
+      "Rank": 2.0,
+      "Value Score": 0.331
+    }
+  ]
+}

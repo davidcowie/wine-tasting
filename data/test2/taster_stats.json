@@ -1,0 +1,175 @@
+{
+  "Carly": {
+    "average": 5.675,
+    "std": 2.7451472334527587,
+    "distribution": {
+      "A": 6.3,
+      "B": 3.7,
+      "C": 9.3,
+      "D": 3.4
+    },
+    "top_pick": {
+      "Letter": "C",
+      "Wine Name": "Sample3",
+      "Score": 9.3
+    },
+    "bottom_pick": {
+      "Letter": "D",
+      "Wine Name": "Sample4",
+      "Score": 3.4
+    },
+    "personality": [
+      "Harsh critic",
+      "Unpredictable palate",
+      "Contrarian taster"
+    ],
+    "tried_count": 4,
+    "skipped_count": 0,
+    "total_comment_chars": 0,
+    "total_comment_words": 0,
+    "num_comments": 0,
+    "contrarian_score": 0.75,
+    "middle_of_the_road_score": 0.0,
+    "price_correlation": NaN,
+    "flavor_data": {
+      "sweet_count": 0
+    }
+  },
+  "Josh": {
+    "average": 7.95,
+    "std": 1.173314393786536,
+    "distribution": {
+      "A": 6.2,
+      "B": 8.4,
+      "C": 8.7,
+      "D": 8.5
+    },
+    "top_pick": {
+      "Letter": "C",
+      "Wine Name": "Sample3",
+      "Score": 8.7
+    },
+    "bottom_pick": {
+      "Letter": "A",
+      "Wine Name": "Sample1",
+      "Score": 6.2
+    },
+    "personality": [
+      "Generous scorer",
+      "Person of few words"
+    ],
+    "tried_count": 4,
+    "skipped_count": 0,
+    "total_comment_chars": 6,
+    "total_comment_words": 1,
+    "num_comments": 1,
+    "contrarian_score": 0.5,
+    "middle_of_the_road_score": 0.0,
+    "price_correlation": NaN,
+    "flavor_data": {
+      "sweet_count": 0
+    }
+  },
+  "Joshua": {
+    "average": 6.775,
+    "std": 1.5840349322747482,
+    "distribution": {
+      "A": 7.5,
+      "B": 4.4,
+      "C": 7.6,
+      "D": 7.6
+    },
+    "top_pick": {
+      "Letter": "D",
+      "Wine Name": "Sample4",
+      "Score": 7.6
+    },
+    "bottom_pick": {
+      "Letter": "B",
+      "Wine Name": "Sample2",
+      "Score": 4.4
+    },
+    "personality": [],
+    "tried_count": 4,
+    "skipped_count": 0,
+    "total_comment_chars": 81,
+    "total_comment_words": 14,
+    "num_comments": 4,
+    "contrarian_score": 0.5,
+    "middle_of_the_road_score": 0.25,
+    "price_correlation": NaN,
+    "flavor_data": {
+      "sweet_count": 0
+    }
+  },
+  "cowie": {
+    "average": 5.4,
+    "std": 2.0542638584174138,
+    "distribution": {
+      "A": 3.4,
+      "B": 8.1,
+      "C": 4.3,
+      "D": 5.8
+    },
+    "top_pick": {
+      "Letter": "B",
+      "Wine Name": "Sample2",
+      "Score": 8.1
+    },
+    "bottom_pick": {
+      "Letter": "A",
+      "Wine Name": "Sample1",
+      "Score": 3.4
+    },
+    "personality": [
+      "Harsh critic",
+      "Unpredictable palate",
+      "Contrarian taster"
+    ],
+    "tried_count": 4,
+    "skipped_count": 0,
+    "total_comment_chars": 0,
+    "total_comment_words": 0,
+    "num_comments": 0,
+    "contrarian_score": 0.75,
+    "middle_of_the_road_score": 0.5,
+    "price_correlation": NaN,
+    "flavor_data": {
+      "sweet_count": 0
+    }
+  },
+  "tom": {
+    "average": 8.2,
+    "std": 0.5656854249492379,
+    "distribution": {
+      "C": 8.6,
+      "D": 7.8
+    },
+    "top_pick": {
+      "Letter": "C",
+      "Wine Name": "Sample3",
+      "Score": 8.6
+    },
+    "bottom_pick": {
+      "Letter": "D",
+      "Wine Name": "Sample4",
+      "Score": 7.8
+    },
+    "personality": [
+      "Generous scorer",
+      "Precision taster",
+      "Stone-faced judge"
+    ],
+    "tried_count": 2,
+    "skipped_count": 2,
+    "total_comment_chars": 0,
+    "total_comment_words": 0,
+    "num_comments": 0,
+    "contrarian_score": 0.5,
+    "middle_of_the_road_score": 0.0,
+    "price_correlation": null,
+    "flavor_data": {
+      "sweet_count": 0
+    }
+  }
+}
