@@ -37,14 +37,28 @@ Newly published analysis assigns "Tasting participant" when no other personality
 ## Misc
 
 - Add year (hosting event info) to the event when created somehow
-  - like location, etc. Some metadata. Might be fun to have. (time, etc)
-- `DATA_SUBFOLDER = os.environ.get("WINE_TASTING_EVENT", "test3")` in `app.py`, is hard-coded (does allow override from the env var). Check that there isn't anywhere else this is hardcoded or set.
-  - Should always use the env var and that same default (mainly, the data_subfolder is the event, which needs to be in sync.
-  - Looks like the command line option for `--event` might be another input? Are those in sync?
+  - like location, etc. Some metadata. Might be fun to have. (time, etc).
+  - Brief description
 - Do I have an entry for 'who' brought a given wine?
   - Might need to handle if a couple brought a single wine (I guess that would show up as 2 users brought the same wine somehow).
   - Thinking, at the end, could reveal who brought the highest rated wine. And/or on each wine page, could include who brought the wine.
   - And still need to account for if there are more than 1 of the same wine brought to the same event (brought by different people).
   - For now, maybe that would just be displayed, but potentially, could eventually use that data to show a ranking of who has brought the highest rated wines.
     - Or like the average rating of the wine a certain person brought.
+- Should each taster have a separate like 'sign in' type of page first?
+  - Partially, to get taster names to be more consistent between tastings.
+  - Wondering if a separate data file that contains the tasters would be useful? Rather than only pulling the users from the submitions?
+- Maybe have tasters enter their email.
+  - Or at least some unique key that we could always use to identify a given taster. Email should be unique and consistent between tastings.
+- Should the 'derived' output files be put into a different sub folder?
+  - Like separate folders for like input (wines.csv, submitions (probably)). Then the files that are created from the analysis go in a separate directory?
+- Want a way to produce something that tasters can 'take home' with the results.
+  - Maybe something they could screen shot? or an image itself?
+  - Could have a summary of all wines? and then each tasters page could be saved as an image? Maybe each page just has an export button? Doesn't need to be live. I think it is better to think of it as an image (meaning it doesn't have live links, etc.). That isn't the point. It is just to have a way to quickly save the rankings, or if their personality is funny, they can save it for a memory.
 
+
+## Event selection
+
+Resolved. The shared event configuration chooses `--event` first, then
+`WINE_TASTING_EVENT`, then `test3`. The app and analysis use that selection.
+The developer reset utility intentionally targets `dev_sandbox`.

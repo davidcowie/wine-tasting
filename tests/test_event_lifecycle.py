@@ -40,9 +40,11 @@ class EventLifecycleTests(unittest.TestCase):
         c = self.client
         self.assertIn("/waiting/", c.get("/submit").location)
         c.post("/manage_reveal", data={"password": web.MANAGE_PASSWORD})
-        form = {"letter": ["A"], "wine_name": ["Example wine"], "grape": [""],
+        form = {"letter": ["A"], "wine_name": ["Example wine"], "grape": ["  MeRLoT  "],
                 "year": ["2020"], "price": ["15"], "abv": [""]}
         self.assertEqual(c.post("/host/wines", data=form).status_code, 302)
+        self.assertEqual(web.load_wines().iloc[0]["Grape"], "merlot")
+        self.assertIn("merlot", (self.event / "wines.csv").read_text(encoding="utf-8"))
         c.post("/host/event/open")
         with patch.object(web, "run_analysis", wraps=web.run_analysis) as calculate:
             c.post("/submit/Alice", data={"A": "7"})

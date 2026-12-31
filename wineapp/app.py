@@ -11,6 +11,8 @@ import threading
 from functools import wraps
 
 from analysis.generate_analysis import run_analysis
+from event_config import get_event_name
+from wine_data import normalize_grape
 
 from flask import session
 
@@ -22,8 +24,7 @@ BASE_DIR = os.path.dirname(__file__)
 BASE_DATA_DIR = os.path.join(BASE_DIR, "..", "data")
 
 # This would change per-event
-DATA_SUBFOLDER = os.environ.get("WINE_TASTING_EVENT", "test3")
-# DATA_SUBFOLDER = "first_wine_mixer"
+DATA_SUBFOLDER = get_event_name()
 DATA_DIR = os.path.join(BASE_DATA_DIR, DATA_SUBFOLDER)
 
 
@@ -47,7 +48,10 @@ def load_json(path):
 
 def load_wines():
     """Load the wine mapping file (Letter -> Name, Year, Price)."""
-    return pd.read_csv(WINES_FILE)
+    wines = pd.read_csv(WINES_FILE)
+    if "Grape" in wines:
+        wines["Grape"] = wines["Grape"].map(normalize_grape)
+    return wines
 
 
 def load_revealed():
@@ -154,7 +158,7 @@ def index():
 @app.route("/taster/<taster_slug>/")
 def taster_page(taster_slug):
     responses = pd.read_csv(os.path.join(DATA_DIR, "responses.csv"))
-    wines = pd.read_csv(os.path.join(DATA_DIR, "wines.csv"))
+    wines = load_wines()
     wines["Letter"] = wines["Letter"].str.upper()
     stats = load_json(os.path.join(DATA_DIR, "taster_stats.json"))
     overall = load_json(os.path.join(DATA_DIR, "overall_stats.json"))
@@ -253,6 +257,7 @@ def wine_page(letter):
     # wine_info = subset.iloc[0][["Wine Name", "Grape", "Year", "Price", "ABV"]].to_dict()
     # Just include all, on front end I can handle display
     wine_info = subset.iloc[0].to_dict()
+    wine_info["Grape"] = normalize_grape(wine_info.get("Grape"))
     comments = subset.dropna(subset=["Comment"])["Comment"].tolist()
 
     wine_var = variability[variability["Letter"] == letter].iloc[0]["STD"]
@@ -401,7 +406,7 @@ def host_wines():
         for letter, name, grape, year, price, abv in submitted:
             letter = letter.strip().upper()
             row = dict(original.get(letter, {}))
-            row.update(dict(zip(fields, [letter, name.strip(), grape.strip(), year.strip(), price.strip(), abv.strip()])))
+            row.update(dict(zip(fields, [letter, name.strip(), normalize_grape(grape), year.strip(), price.strip(), abv.strip()])))
             rows.append(row)
             if not re.fullmatch(r"[A-Z]", letter) or letter in seen:
                 error = "Each wine needs a unique letter from A to Z."
