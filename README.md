@@ -77,7 +77,7 @@ Results and personal statistics stay hidden during tasting. The host settings pa
 
 After publication, the dashboard offers **Download event summary · PNG**. Each taster page offers **Download my tasting card · PNG**. The images use the published statistics and the current wine-name reveal settings. Reveal the names you want to include before downloading. Cards are generated on demand and can be saved or shared from the browser.
 
-The bundled DM Serif Display and DM Sans fonts are distributed under the Open Font License. Their license files are in `wineapp/assets/fonts/`.
+The bundled DM Serif Display and DM Sans fonts are distributed under the Open Font License. Their license files are in `wineapp/static/fonts/`.
 
 Published rankings and personal statistics remain fixed. Reveals change wine names only. You can mark the event complete in host settings when finished, then stop the server with Ctrl+C.
 

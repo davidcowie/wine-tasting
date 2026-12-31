@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Shared responsive page layout, wine-themed styling and locally bundled fonts and Bootstrap.
+
 ## [v0.0.2] - 2026-31-12
 
 ### Added

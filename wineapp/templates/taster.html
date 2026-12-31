@@ -1,104 +1,57 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>{{ taster_name }}'s Tasting Results</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <link rel="stylesheet"
-     href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</head>
-
-<body class="p-4">
-
-<!--<a class="btn btn-secondary mb-3" href="/">← Home</a>-->
-<a class="btn btn-secondary mb-3" href="{{ url_for('index') }}">← Home</a>
-
-<h1>{{ taster_name }}</h1>
-<a class="btn btn-outline-primary mb-3" href="{{ url_for('taster_keepsake', taster_slug=slugify(taster_name)) }}">Download my tasting card · PNG</a>
-
-{% if has_image %}
-{% set photo_path = "tasters/" + taster_name + ".jpg" %}
-<img src="{{ url_for('static', filename=photo_path) }}"
-     class="img-thumbnail mb-3" width="200"
-     onerror="this.style.display='none';">
-{% endif %}
-
-<!-- Summary Section -->
-<h3>Top Pick</h3>
-<p>
-    {{ stats.top_pick["Wine Display"] }} ({{ stats.top_pick["Letter"] }})
-    – Score: {{ stats.top_pick["Score"] }}
-</p>
-
-<h3>Least Favorite</h3>
-<p>
-    {{ stats.bottom_pick["Wine Display"] }} ({{ stats.bottom_pick["Letter"] }})
-    – Score: {{ stats.bottom_pick["Score"] }}
-</p>
-
-<h3>🎭 Personality Overview</h3>
-<ul>
-    {% for trait in stats.personality %}
-    <li>{{ trait }}</li>
-    {% endfor %}
-</ul>
-
-<h3 class="mt-5">📈 Scores vs Overall Average</h3>
-<p>Group Average: {{ "%.2f"|format(global_avg) }}</p>
-
-<table class="table table-striped">
-    <thead>
+{% extends "base.html" %}
+{% block title %}{{ taster_name }} · Tasting profile{% endblock %}
+{% block content %}
+<section class="hero-panel">
+    <div class="eyebrow">{{ site_event_title }} · Taster profile</div>
+    <h1>{{ taster_name }}</h1>
+    <p>Personal tasting results and score comparisons.</p>
+    <div class="hero-actions">
+        <a class="btn btn-primary" href="{{ url_for('taster_keepsake', taster_slug=slugify(taster_name)) }}">Download my tasting card</a>
+        <a class="btn btn-outline-primary" href="{{ url_for('index') }}">All results</a>
+    </div>
+</section>
+<div class="metric-grid">
+    <div class="metric"><span class="metric-label">Your average</span><span class="metric-value">{{ "%.2f"|format(stats.average) if stats.average is not none else "—" }}</span></div>
+    <div class="metric"><span class="metric-label">Group average</span><span class="metric-value">{{ "%.2f"|format(global_avg) }}</span></div>
+    <div class="metric"><span class="metric-label">Wines rated</span><span class="metric-value">{{ stats.tried_count }}</span></div>
+</div>
+<div class="content-grid">
+    <section class="surface">
+        <div class="eyebrow">Personal profile</div><h2>Personality overview</h2>
+        {% if has_image %}<img class="profile-photo" src="{{ url_for('static', filename='tasters/' ~ taster_name ~ '.jpg') }}" alt="">{% endif %}
+        <div class="trait-list">{% for trait in stats.personality %}<span class="trait">{{ trait }}</span>{% endfor %}</div>
+        <hr>
+        <div class="pick-grid">
+            <div><span class="metric-label">Top pick</span><strong>{{ wine_labels.get(stats.top_pick.Letter, stats.top_pick.Letter) if stats.top_pick else "—" }}</strong></div>
+            <div><span class="metric-label">Least favorite</span><strong>{{ wine_labels.get(stats.bottom_pick.Letter, stats.bottom_pick.Letter) if stats.bottom_pick else "—" }}</strong></div>
+        </div>
+    </section>
+    <section class="surface">
+        <div class="eyebrow">Your score profile</div><h2>Scores by wine</h2>
+        <div class="stack">
+        {% for letter, score in stats.distribution.items() %}
+            <div class="rating-line">
+                <strong>{{ wine_labels.get(letter, letter) }}</strong><span>{{ "%.1f"|format(score) }}</span>
+                <div class="rating-bar"><span style="--score: {{ score }}"></span></div>
+            </div>
+        {% else %}<p class="muted">No numeric scores yet.</p>{% endfor %}
+        </div>
+    </section>
+</div>
+<div class="section-heading"><div class="eyebrow">Tasting record</div><h2>Scores and comments</h2></div>
+<section class="surface table-wrap">
+    <table class="table">
+        <thead><tr><th>Wine</th><th>Your score</th><th>Group average</th><th>Comment</th></tr></thead>
+        <tbody>
+        {% for _, row in table.iterrows() %}
         <tr>
-            <th>Wine</th><th>Score</th><th>Comment</th>
+            <td><a href="{{ url_for('wine_page', letter=row.Letter) }}">{{ row["Wine Display"] }}</a> {% if row["Wine Display"] != row.Letter %}<span class="muted">· {{ row.Letter }}</span>{% endif %}</td>
+            <td><strong>{{ "%.1f"|format(row.Score) if row.Score is number and row.Score == row.Score else "DNT" }}</strong></td>
+            <td>{{ "%.2f"|format(row.WineAvg) if row.WineAvg == row.WineAvg else "—" }}</td>
+            <td>{{ row.TasterComment if row.TasterComment == row.TasterComment and row.TasterComment is not none else "—" }}</td>
         </tr>
-    </thead>
-    <tbody>
-    {% for _, row in table.iterrows() %}
-        <tr>
-            <td>{{ row["Wine Display"] }} ({{ row.Letter }})</td>
-            <td>
-                {{ row.Score }}
-
-                {% if row.Score != "DNT" %}
-                    {% set diff = row.Score - row.WineAvg %}
-                    {% if diff > 0 %}
-                        <span class="text-success">(+{{ "%.2f"|format(diff) }})</span>
-                    {% elif diff < 0 %}
-                        <span class="text-danger">({{ "%.2f"|format(diff) }})</span>
-                    {% endif %}
-                {% endif %}
-            </td>
-            <td>{{ row.TasterComment }}</td>
-        </tr>
-    {% endfor %}
-    </tbody>
-</table>
-
-
-<h3>📊 Rating Distribution</h3>
-<canvas id="distChart" width="400" height="200"></canvas>
-
-<script>
-    const data = {
-        labels: {{ stats.distribution.keys() | list | tojson }},
-        datasets: [{
-            label: 'Scores',
-            data: {{ stats.distribution.values() | list | tojson }},
-            backgroundColor: '#8e44ad'
-        }]
-    };
-
-    new Chart(document.getElementById('distChart'), {
-        type: 'bar',
-        data: data,
-        options: { scales: { y: { beginAtZero: true, max: 10 } } }
-    });
-</script>
-
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
-</body>
-</html>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

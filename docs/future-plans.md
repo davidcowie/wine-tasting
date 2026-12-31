@@ -69,6 +69,11 @@ Newly published analysis assigns "Tasting participant" when no other personality
   - Need to make sure this doesn't always run (because I imagine it will cost tokens). So, might be disabled by default and the host can select if we want that analysis to run. Some way of protecting that. And wouldn't want/need to re-run that for previous events necessarily.
 - Thinking, that the tasting event data shouldn't actually live alongside the code. Like, the real tasting data from different events. So, should figure out how that would be organized.
 - Update to `uv`
+- Maybe re-consider the `value` score that is on the wine rating summary table.
+  - I wonder if there is a better way to calculate that metric. Because it basically always leans towards the cheaper wine (which, maybe that is always the case). But idk, something to look at. And how to compare to other 'value' numbers from other wines.
+- Maybe a side-panel on the web pages for easier navigation?
+  - Like for the different wines, people, etc. I'm thinking semi-like the mkdocs kind of style or something.
+- Can we make the view tasting awards button be 'locked' until the host unlocks it? I'm thinking that when hosting, that would be another action. I'd reveal the wines, we'd discuss that, figure out who brought it. Have the excitement of that and then people would look through the pages a bit. And then I could make another announcement for different awards which would be that page. Just to have it as a 2 phase 'reveal' of these different pieces to keep interest up and longer duration
 
 ## Event selection
 

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-FONTS = Path(__file__).parent / "assets" / "fonts"
+FONTS = Path(__file__).parent / "static" / "fonts"
 WIDTH = 1200
 PAPER = "#F8F3EA"
 INK = "#30252B"

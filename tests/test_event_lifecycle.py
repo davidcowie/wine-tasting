@@ -81,6 +81,7 @@ class EventLifecycleTests(unittest.TestCase):
         c.post("/reveal_all")
         self.assertTrue(web.load_revealed()["A"])
         self.assertIn("Example wine", web.published_card_data("alice")["rows"][0]["label"])
+        self.assertIn(b"Example wine - A", c.get("/taster/alice/").data)
         c.post("/host/event/complete")
         self.assertEqual(web.event_state(), "completed")
         self.assertEqual(c.get("/").status_code, 200)

@@ -114,6 +114,12 @@ def event_state():
     return settings.get("event_state", "published" if has_responses() else "setup")
 
 
+# Make the current event stage and title available to the shared page layout.
+@app.context_processor
+def site_navigation():
+    return {"site_stage": event_state(), "site_event_title": event_title()}
+
+
 @app.before_request
 def route_event_stage():
     if request.endpoint in {"index", "taster_page", "wine_page", "awards", "event_keepsake", "taster_keepsake"}:
@@ -215,6 +221,11 @@ def taster_page(taster_slug):
 
     # Handle the name revealing
     set_wine_display_field(df)
+    wine_labels = {
+        row["Letter"]: f'{row["Wine Display"]} - {row["Letter"]}'
+        if row["Wine Display"] != row["Letter"] else row["Letter"]
+        for _, row in df.iterrows()
+    }
 
     # taster stats
     tstats = stats[taster_name]
@@ -239,6 +250,7 @@ def taster_page(taster_slug):
         "taster.html",
         taster_name=taster_name,
         table=df,
+        wine_labels=wine_labels,
         stats=tstats,
         global_avg=overall["global_avg"],
         has_image=has_image,
