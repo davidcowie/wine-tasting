@@ -1,0 +1,16 @@
+- Host a blind wine tasting with letter-coded bottles.
+- Enter and edit the wine list, including wine names, grapes, vintages, prices and alcohol content.
+- Record the tasting date, time and a short description.
+- Open tasting for participants and track how many submissions have arrived.
+- Submit wine scores and comments, or mark a wine as not tasted.
+- Replace a submission using the same taster name before results are published.
+- Wait for the host to publish results after submitting.
+- View wine rankings, average scores, value scores and score variation.
+- Browse individual wine pages with tasting comments and score details.
+- View individual taster profiles with personal scores, group comparisons, picks and personality highlights.
+- Reveal wine names one at a time or all together, and hide names again if needed.
+- Reveal or hide playful tasting awards independently of wine names.
+- Browse wines, tasters and awards through responsive results navigation.
+- Download a personal tasting card after all wine names are revealed.
+- Download a tasting summary after all wine names and awards are revealed.
+- Mark a tasting complete while keeping its published results available.
