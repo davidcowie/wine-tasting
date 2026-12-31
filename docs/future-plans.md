@@ -63,6 +63,7 @@ Newly published analysis assigns "Tasting participant" when no other personality
     - Like so I could have test users and data (the dev_sandbox).
 - Add in a hook to have an AI agent read tasters comments/reviews and provide a short funny paragraph review of their review.
   - Need to make sure this doesn't always run (because I imagine it will cost tokens). So, might be disabled by default and the host can select if we want that analysis to run. Some way of protecting that. And wouldn't want/need to re-run that for previous events necessarily.
+- Thinking, that the tasting event data shouldn't actually live alongside the code. Like, the real tasting data from different events. So, should figure out how that would be organized.
 
 ## Event selection
 
