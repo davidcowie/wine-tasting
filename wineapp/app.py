@@ -6,7 +6,6 @@ from flask import Flask, render_template
 import pandas as pd
 import os
 import json
-import numpy as np
 
 from analysis.generate_analysis import run_analysis
 
@@ -20,7 +19,7 @@ BASE_DIR = os.path.dirname(__file__)
 BASE_DATA_DIR = os.path.join(BASE_DIR, "..", "data")
 
 # This would change per-event
-DATA_SUBFOLDER = "test3"
+DATA_SUBFOLDER = os.environ.get("WINE_TASTING_EVENT", "test3")
 # DATA_SUBFOLDER = "first_wine_mixer"
 DATA_DIR = os.path.join(BASE_DATA_DIR, DATA_SUBFOLDER)
 
@@ -454,7 +453,7 @@ def submit_data(taster):
     run_analysis(DATA_SUBFOLDER)
 
     # Redirect directly to the taster’s personal page
-    return redirect(url_for("taster_page", taster_name=taster))
+    return redirect(url_for("taster_page", taster_slug=slugify(taster)))
 
 
 
@@ -489,34 +488,18 @@ Might try that, cause then would be easier to get pics of people to show up.
 
 
 
-if __name__ == "__main__":
-
-    # import argparse
-    # Could use cmd line option to set the path to ingest
-    # DATA_DIR = os.path.join(BASE_DATA_DIR, "test")
-
-    ## Create any starting semi-derived files
-    # Create initial `revealed` file with everything hidden
+def run_app(host="127.0.0.1", port=8000):
+    """Initialize missing event state and start the local Flask server."""
     wines = load_wines()
     letters = sorted(wines["Letter"].unique())
-    initial_revealed = {l: False for l in letters}
-    save_revealed(initial_revealed)
-
-    settings_defaults = {
-        "ignore_submissions": False
-    }
-
-    save_settings(settings_defaults)
-
-
-    # Run analysis initially and generate the analysis
-    # TODO: Check that it works without any actual data
-    # Should I make the empty file if it doesn't exist?
-    # Think the other pages will not work if none of the other files exist
-    # but also, no one will be on the other pages until at least one is submitted
+    if not os.path.exists(REVEALED_FILE):
+        save_revealed({letter: False for letter in letters})
+    if not os.path.exists(SETTINGS_FILE):
+        save_settings({"ignore_submissions": False})
     if os.path.exists(RESPONSES_FILE):
         run_analysis(DATA_SUBFOLDER)
+    app.run(host=host, port=port, debug=False)
 
 
-    # Run on all network interfaces so anyone on wifi can access
-    app.run(host="0.0.0.0", port=8000, debug=True)
+if __name__ == "__main__":
+    run_app()

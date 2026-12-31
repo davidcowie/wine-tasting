@@ -1,5 +1,4 @@
 import pandas as pd
-import numpy as np
 import os
 import json
 
@@ -149,6 +148,7 @@ def run_analysis(base_data_dir: str = "test"):
             personality.append("Here for the vibes")
 
         # Middle-of-the-road enjoyer (scores between 4 and 6)
+        middle_of_the_road_score = None
         if num_scored > 0:
             # Number of True / total -> % of wines.
             middle_of_the_road_score = scored["Score"].between(4, 6).mean()
@@ -287,10 +287,9 @@ def run_analysis(base_data_dir: str = "test"):
             "middle_of_the_road_score": middle_of_the_road_score,
             "price_correlation": price_corr
         }
-        for category, value in category_counts.items():
-            taster_stats[taster]["flavor_data"] = {
-                f"{category}_count": value
-            }
+        taster_stats[taster]["flavor_data"] = {
+            f"{category}_count": value for category, value in category_counts.items()
+        }
 
         # TODO: Consider adding this
         # from analysis.comment_analysis import build_taster_prompt
